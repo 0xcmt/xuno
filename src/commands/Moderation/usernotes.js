@@ -9,7 +9,7 @@ import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("usernotes")
+        .setName("notes")
         .setDescription("Manage user notes for moderation purposes")
         .addSubcommand(subcommand =>
             subcommand
@@ -81,7 +81,7 @@ export default {
                 )
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-    category: "moderation",
+    category: 'Moderation',
 
     async execute(interaction, config, client) {
         const subcommand = interaction.options.getSubcommand();

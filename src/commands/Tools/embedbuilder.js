@@ -1033,9 +1033,10 @@ async function handleJsonExport(selectInteraction, rootInteraction, state) {
 }
 
 export default {
+  category: 'Tools',
     slashOnly: true,
     data: new SlashCommandBuilder()
-        .setName('embedbuilder')
+        .setName('embed')
         .setDescription('Build and post a fully custom embed with live preview')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 

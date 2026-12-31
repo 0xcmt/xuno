@@ -1,4 +1,4 @@
-Ghost Roadmap / Structure Overview
+Cudane Roadmap / Structure Overview
 
 Goal
 - Keep this as a practical map of the codebase.

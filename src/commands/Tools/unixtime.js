@@ -4,8 +4,9 @@ import { logger } from '../../utils/logger.js';
 import { getColor } from '../../config/bot.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName('unixtime')
+        .setName('unix')
         .setDescription('Get the current Unix timestamp'),
 
     async execute(interaction) {

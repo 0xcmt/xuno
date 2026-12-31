@@ -9,9 +9,11 @@ process.env.LOG_LEVEL ||= 'error';
 const {
   addScheduledAnnouncement,
   buildAnnouncementEmbed,
+  buildAnnouncementMessages,
   cancelScheduledAnnouncement,
   checkScheduledAnnouncements,
   saveAnnouncementTemplate,
+  splitMessageText,
 } = await import('../src/services/announcementService.js');
 const {
   buildTicketPanelMessage,
@@ -129,4 +131,61 @@ test('scheduled announcements persist, deliver once, and retain failed jobs for 
   await cancelScheduledAnnouncement(client, guild.id, failedJob.id);
   after = client.records.get(getGuildConfigKey(guild.id));
   assert.equal(after.scheduledAnnouncements.length, 0);
+});
+
+test('announcements stay a single embed up to 4096 chars and splitMessageText chunks plain messages', () => {
+  const maxDescription = 'a'.repeat(4096);
+  const embed = buildAnnouncementEmbed({
+    title: 'Full Update',
+    description: maxDescription,
+  }).toJSON();
+
+  assert.equal(embed.description.length, 4096);
+  assert.throws(
+    () => buildAnnouncementEmbed({ description: 'a'.repeat(4097) }),
+    /4096/,
+  );
+
+  const longText = 'word '.repeat(2000).trim();
+  const chunks = splitMessageText(longText, 2000);
+  assert.ok(chunks.length >= 5);
+  for (const chunk of chunks) {
+    assert.ok(chunk.length <= 2000);
+  }
+});
+
+test('announcement mode, overflow, and mention options control output explicitly', () => {
+  const plain = buildAnnouncementMessages({
+    title: 'Heads up',
+    description: 'Server restart soon.',
+    mode: 'plain',
+    overflow: 'single',
+    mention: 'here',
+  });
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].embeds, undefined);
+  assert.ok(plain[0].content.startsWith('@here'));
+  assert.deepEqual(plain[0].allowedMentions, { parse: ['everyone'] });
+
+  const roleMention = buildAnnouncementMessages({
+    description: 'Event live!',
+    mode: 'embed',
+    mention: '123456789012345678',
+  });
+  assert.equal(roleMention[0].content, '<@&123456789012345678>');
+  assert.deepEqual(roleMention[0].allowedMentions, { parse: [], roles: ['123456789012345678'] });
+
+  assert.throws(
+    () => buildAnnouncementMessages({ description: 'a'.repeat(2001), mode: 'plain', overflow: 'single' }),
+    /2000/,
+  );
+
+  const splitPlain = buildAnnouncementMessages({
+    description: 'word '.repeat(600).trim(),
+    mode: 'plain',
+    overflow: 'split',
+    mention: 'none',
+  });
+  assert.ok(splitPlain.length >= 2);
+  assert.deepEqual(splitPlain[0].allowedMentions, { parse: [] });
 });

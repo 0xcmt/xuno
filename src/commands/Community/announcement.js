@@ -17,6 +17,7 @@ import {
   removeAnnouncementTemplate,
   saveAnnouncementTemplate,
 } from '../../services/announcementService.js';
+import { openAnnouncementComposer } from './modules/announcement_composer.js';
 
 const TEXT_CHANNELS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
 
@@ -28,11 +29,39 @@ function validationError(message) {
 
 function addPayloadOptions(command, { requiredDescription = false } = {}) {
   return command
-    .addStringOption((option) => option.setName('title').setDescription('Embed title').setMaxLength(256))
-    .addStringOption((option) => option.setName('description').setDescription('Announcement text').setMaxLength(4000).setRequired(requiredDescription))
-    .addStringOption((option) => option.setName('color').setDescription('Six-digit hex color, such as #111111').setMaxLength(7))
+    .addStringOption((option) => option.setName('title').setDescription('Title').setMaxLength(256))
+    .addStringOption((option) => option.setName('description').setDescription('Announcement text').setMaxLength(6000).setRequired(requiredDescription))
+    .addStringOption((option) => option.setName('color').setDescription('Embed hex color, such as #111111').setMaxLength(7))
     .addStringOption((option) => option.setName('thumbnail_url').setDescription('Small image shown beside the embed').setMaxLength(2048))
-    .addStringOption((option) => option.setName('image_url').setDescription('Large image shown below the embed').setMaxLength(2048));
+    .addStringOption((option) => option.setName('image_url').setDescription('Large image shown below the embed').setMaxLength(2048))
+    .addStringOption((option) =>
+      option
+        .setName('mode')
+        .setDescription('Send as an embed or plain message')
+        .addChoices(
+          { name: 'Embed', value: 'embed' },
+          { name: 'Plain message', value: 'plain' },
+        ),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('overflow')
+        .setDescription('Single message/embed or allow splitting when over Discord limits')
+        .addChoices(
+          { name: 'Single (no split)', value: 'single' },
+          { name: 'Split if too long', value: 'split' },
+        ),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('mention')
+        .setDescription('Optional ping before sending')
+        .addChoices(
+          { name: 'None', value: 'none' },
+          { name: '@everyone', value: 'everyone' },
+          { name: '@here', value: 'here' },
+        ),
+    );
 }
 
 function getPayload(interaction) {
@@ -42,6 +71,9 @@ function getPayload(interaction) {
     color: interaction.options.getString('color'),
     thumbnailUrl: interaction.options.getString('thumbnail_url'),
     imageUrl: interaction.options.getString('image_url'),
+    mode: interaction.options.getString('mode') || 'embed',
+    overflow: interaction.options.getString('overflow') || 'single',
+    mention: interaction.options.getString('mention') || 'none',
   });
 }
 
@@ -58,7 +90,12 @@ function resolvePayload(interaction, config) {
     }
     const template = findAnnouncementTemplate(config, templateName);
     if (!template) throw validationError(`Template \`${templateName}\` was not found.`);
-    return template.payload;
+    return normalizeAnnouncementPayload({
+      ...template.payload,
+      mode: interaction.options.getString('mode') || template.payload.mode || 'embed',
+      overflow: interaction.options.getString('overflow') || template.payload.overflow || 'single',
+      mention: interaction.options.getString('mention') || template.payload.mention || 'none',
+    });
   }
   return getPayload(interaction);
 }
@@ -79,7 +116,7 @@ function addTemplateOption(command, required = false) {
 
 export default {
   data: new SlashCommandBuilder()
-    .setName('announcement')
+    .setName('ann')
     .setDescription('Post, schedule, and manage announcement templates')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .setDMPermission(false)
@@ -88,9 +125,12 @@ export default {
         addTemplateOption(
           subcommand
             .setName('post')
-            .setDescription('Post an announcement now')
+            .setDescription('Post an announcement (opens preview & controls by default)')
             .addChannelOption((option) =>
               option.setName('channel').setDescription('Where to post').addChannelTypes(...TEXT_CHANNELS),
+            )
+            .addBooleanOption((option) =>
+              option.setName('skip_preview').setDescription('Send immediately without opening the preview panel'),
             ),
         ),
       ),
@@ -106,6 +146,9 @@ export default {
             )
             .addChannelOption((option) =>
               option.setName('channel').setDescription('Where to post').addChannelTypes(...TEXT_CHANNELS),
+            )
+            .addBooleanOption((option) =>
+              option.setName('skip_preview').setDescription('Schedule immediately without opening the preview panel'),
             ),
           false,
         ),
@@ -147,7 +190,7 @@ export default {
           option.setName('id').setDescription('Schedule ID from schedule-list').setMaxLength(8).setRequired(true),
         ),
     ),
-  category: 'community',
+  category: 'Community',
   abuseProtection: { maxAttempts: 10, windowMs: 60_000 },
 
   async execute(interaction, _config, client) {
@@ -167,9 +210,15 @@ export default {
       if (subcommand === 'post') {
         const channel = resolveChannel(interaction);
         const payload = resolvePayload(interaction, config);
-        const message = await postAnnouncement(interaction.guild, channel.id, payload);
-        return InteractionHelper.safeEditReply(interaction, {
-          embeds: [successEmbed('Announcement Posted', `Posted in ${channel}. [Jump to message](${message.url})`)],
+        if (interaction.options.getBoolean('skip_preview')) {
+          const message = await postAnnouncement(interaction.guild, channel.id, payload);
+          return InteractionHelper.safeEditReply(interaction, {
+            embeds: [successEmbed('Announcement Posted', `Posted in ${channel}. [Jump to message](${message.url})`)],
+          });
+        }
+        return openAnnouncementComposer(interaction, client, {
+          channelId: channel.id,
+          payload,
         });
       }
 
@@ -180,9 +229,16 @@ export default {
           throw validationError('Use an ISO 8601 time with a timezone, such as `2027-01-01T12:00:00Z`.');
         }
         const payload = resolvePayload(interaction, config);
-        const job = await addScheduledAnnouncement(client, interaction.guild, interaction.guildId, channel.id, runAt, payload);
-        return InteractionHelper.safeEditReply(interaction, {
-          embeds: [successEmbed('Announcement Scheduled', `ID: \`${job.id}\`\nChannel: ${channel}\nTime: <t:${Math.floor(Date.parse(job.runAt) / 1000)}:F>`)],
+        if (interaction.options.getBoolean('skip_preview')) {
+          const job = await addScheduledAnnouncement(client, interaction.guild, interaction.guildId, channel.id, runAt, payload);
+          return InteractionHelper.safeEditReply(interaction, {
+            embeds: [successEmbed('Announcement Scheduled', `ID: \`${job.id}\`\nChannel: ${channel}\nTime: <t:${Math.floor(Date.parse(job.runAt) / 1000)}:F>`)],
+          });
+        }
+        return openAnnouncementComposer(interaction, client, {
+          channelId: channel.id,
+          runAt,
+          payload,
         });
       }
 

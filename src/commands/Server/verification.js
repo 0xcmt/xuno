@@ -10,8 +10,9 @@ import { getWelcomeConfig } from '../../utils/database.js';
 import verificationDashboard from './modules/verification_dashboard.js';
 
 export default {
+  category: 'Server',
     data: new SlashCommandBuilder()
-        .setName("verification")
+        .setName("vadmin")
         .setDescription("Manage the server verification system")
         .addSubcommand(subcommand =>
             subcommand

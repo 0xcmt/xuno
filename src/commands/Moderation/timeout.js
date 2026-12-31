@@ -17,7 +17,7 @@ const durationChoices = [
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("timeout")
+        .setName("mute")
         .setDescription("Timeout a user for a specific duration.")
         .addUserOption((option) =>
             option
@@ -37,7 +37,7 @@ export default {
             option.setName("reason").setDescription("Reason for the timeout"),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
-    category: "moderation",
+    category: 'Moderation',
 
     async execute(interaction, config, client) {
         const deferSuccess = await InteractionHelper.safeDefer(interaction);

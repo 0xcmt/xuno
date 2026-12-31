@@ -23,8 +23,9 @@ function truncateText(value, maxLength) {
 }
 
 export default {
+  category: 'Server',
     data: new SlashCommandBuilder()
-        .setName('reactroles')
+        .setName('rr')
         .setDescription('Manage reaction role assignments')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addSubcommand(subcommand =>

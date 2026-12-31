@@ -8,7 +8,7 @@ import { TitanBotError, replyUserError, ErrorTypes } from '../../utils/errorHand
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
     data: new SlashCommandBuilder()
-        .setName("massban")
+        .setName("mban")
         .setDescription("Ban multiple users from the server at once")
         .addStringOption(option =>
             option
@@ -30,7 +30,7 @@ export default {
                 .setRequired(false)
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-    category: "moderation",
+    category: 'Moderation',
     abuseProtection: { maxAttempts: 3, windowMs: 60_000 },
 
     async execute(interaction, config, client) {

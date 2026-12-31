@@ -29,7 +29,7 @@ import {
   isCategoriesView,
   isFilterView,
   refreshDashboardMessage,
-} from '../commands/Logging/modules/logging_dashboard.js';
+} from '../commands/Server/modules/logging_dashboard.js';
 
 const LOGGING_CATEGORIES = [...new Set(Object.values(EVENT_TYPES).map((eventType) => eventType.split('.')[0]))];
 

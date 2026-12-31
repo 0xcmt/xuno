@@ -1,7 +1,7 @@
 {
-  "name": "bravo-0-7",
+  "name": "cudane",
   "version": "2.1.0",
-  "description": "Lieutenant Bravo 0-7 for Cudane.",
+  "description": "Cudane Discord bot.",
   "main": "src/app.js",
   "type": "module",
   "scripts": {

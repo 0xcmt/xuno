@@ -10,6 +10,7 @@ import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 import { sanitizeInput } from '../../utils/validation.js';
+import { splitMessageText } from '../../services/announcementService.js';
 
 const TEXT_CHANNEL_TYPES = [
     ChannelType.GuildText,
@@ -38,7 +39,7 @@ export default {
                 .setName('message')
                 .setDescription('The message the bot should send')
                 .setRequired(true)
-                .setMaxLength(2000),
+                .setMaxLength(6000),
         )
         .addChannelOption((option) =>
             option
@@ -49,7 +50,7 @@ export default {
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
         .setDMPermission(false),
-    category: 'moderation',
+    category: 'Moderation',
     abuseProtection: { maxAttempts: 8, windowMs: 60_000 },
 
     async execute(interaction, _config, client) {
@@ -66,7 +67,7 @@ export default {
         }
 
         const rawMessage = interaction.options.getString('message');
-        const message = sanitizeInput(rawMessage, 2000);
+        const message = sanitizeInput(rawMessage, rawMessage?.length ?? 0);
 
         if (!message) {
             return replyUserError(interaction, {
@@ -100,7 +101,12 @@ export default {
             });
         }
 
-        const sentMessage = await channel.send({ content: message });
+        const chunks = splitMessageText(message, 2000);
+        let sentMessage = null;
+        for (const chunk of chunks) {
+            const sent = await channel.send({ content: chunk });
+            if (!sentMessage) sentMessage = sent;
+        }
 
         await logEvent({
             client,

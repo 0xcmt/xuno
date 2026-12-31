@@ -15,8 +15,9 @@ const maxAccountAgeDays = autoVerifyDefaults.maxAccountAge ?? 365;
 const defaultAccountAgeDays = autoVerifyDefaults.defaultAccountAgeDays ?? 7;
 
 export default {
+  category: 'Server',
     data: new SlashCommandBuilder()
-        .setName("autoverify")
+        .setName("averify")
         .setDescription("Configure automatic verification settings")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(subcommand =>

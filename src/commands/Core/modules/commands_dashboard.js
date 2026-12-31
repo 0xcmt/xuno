@@ -113,8 +113,8 @@ export function buildOverviewEmbed(snapshot, guild) {
     name: 'How to Use',
     value: [
       '• Select a category below to manage commands and subcommands',
-      '• `/commands disable` — turn off a category or specific command',
-      '• `/commands enable` — turn something back on',
+      '• `/cmds disable` — turn off a category or specific command',
+      '• `/cmds enable` — turn something back on',
     ].join('\n'),
   });
 
@@ -123,7 +123,7 @@ export function buildOverviewEmbed(snapshot, guild) {
     description: `Manage commands for **${guild.name}**.`,
     color: 'info',
     fields,
-    footer: 'Commands and configwizard stay available.',
+    footer: 'cmds and rc stay available.',
   });
 }
 

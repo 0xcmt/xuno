@@ -9,8 +9,9 @@ const activeCountdowns = new Map();
 export { activeCountdowns };
 
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName("countdown")
+        .setName("cd")
         .setDescription("Start a countdown timer")
         .addIntegerOption((option) =>
             option

@@ -17,8 +17,9 @@ const MAX_HISTORY = 5;
 export { calculationContexts };
 
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName("calculate")
+        .setName("calc")
         .setDescription("Evaluate a mathematical expression")
         .addStringOption((option) =>
             option

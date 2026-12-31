@@ -6,8 +6,9 @@ import { getColor } from '../../config/bot.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName('hexcolor')
+        .setName('hex')
         .setDescription('Generate a random hex color with preview')
         .addStringOption(option =>
             option.setName('color')

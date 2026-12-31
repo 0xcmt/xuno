@@ -9,7 +9,7 @@ import { updateTicketPriority } from '../../services/ticket.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("priority")
+        .setName("prio")
         .setDescription("Sets the priority level for the current support ticket.")
         .addStringOption((option) =>
             option
@@ -25,7 +25,7 @@ export default {
                 ),
             )
         .setDMPermission(false),
-    category: "Ticket",
+    category: 'Server',
 
     async execute(interaction, guildConfig, client) {
         const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });

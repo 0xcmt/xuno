@@ -6,8 +6,9 @@ import { logger } from '../../utils/logger.js';
 import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName('generatepassword')
+        .setName('pass')
         .setDescription('Generate a strong, random password')
         .addIntegerOption(option =>
             option.setName('length')

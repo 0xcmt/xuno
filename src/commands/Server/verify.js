@@ -5,6 +5,7 @@ import { verifyUser } from '../../services/verificationService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
+  category: 'Server',
     data: new SlashCommandBuilder()
         .setName('verify')
         .setDescription('Verify yourself and gain access to the server'),

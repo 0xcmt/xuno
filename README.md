@@ -1,311 +1,178 @@
-# Ghost
+# Cudane
 
-**Lieutenant Bravo 0-7 for Cudane.** This Discord bot provides moderation, community tools, music, and server utilities. It uses concise, emoji-free messages and a minimal black-and-white theme. Built with Discord.js and PostgreSQL.
+Cudane is a Discord bot built with discord.js and PostgreSQL for moderation, server automation, community tools, leveling, music, and everyday utilities.
 
-[![Support Server](https://img.shields.io/badge/-Support%20Server-%235865F2?logo=discord&logoColor=white&style=flat-square&logoWidth=20)](https://discord.gg/8kJBYhTGW9)
-[![Discord.js](https://img.shields.io/npm/v/discord.js?style=flat-square&labelColor=%23202225&color=%23202225&logo=npm&logoColor=white&logoWidth=20)](https://www.npmjs.com/package/discord.js)
-![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-%23336791?logo=postgresql&logoColor=white&style=flat-square&logoWidth=20)
+## Commands
 
-## Table of Contents
+Categories appear in this exact order in `/help` and `/cmds`.
 
-- [Features Overview](#features-overview)
-- [Quick Setup](#quick-setup)
-- [Manual Installation Steps](#manual-installation-steps)
-- [Support Server](https://discord.gg/QnWNz2dKCE)
-- [Required Bot Intents](#bot-intents)
-- [Contributing](CONTRIBUTING.md)
+### Core
+| Command | Description |
+| --- | --- |
+| `/help` | Browse commands by category |
+| `/rc` | Open the server configuration dashboard |
+| `/cmds` | Enable or disable commands and categories |
+| `/ping` | Check bot latency |
+| `/stats` | View bot statistics |
+| `/uptime` | View bot uptime |
 
-<a name="features-overview"></a>
-## Features Overview
+### Moderation
+| Command | Description |
+| --- | --- |
+| `/ban` | Ban a member |
+| `/unban` | Unban a user |
+| `/mban` | Ban multiple users |
+| `/kick` | Kick a member |
+| `/mkick` | Kick multiple members |
+| `/mute` | Timeout a member |
+| `/unmute` | Remove a member timeout |
+| `/warn` | Warn a member |
+| `/warns` | View member warnings |
+| `/cases` | View moderation cases |
+| `/notes` | Manage staff notes for a user |
+| `/purge` | Delete messages in bulk |
+| `/lock` | Lock a channel |
+| `/unlock` | Unlock a channel |
+| `/say` | Send a message as the bot |
+| `/dm` | Send a direct message to a user |
 
-Ghost includes:
+### Server
+| Command | Description |
+| --- | --- |
+| `/logs` | Configure server audit logging |
+| `/welcome` | Configure welcome messages |
+| `/goodbye` | Configure goodbye messages |
+| `/greet` | Open the welcome and goodbye dashboard |
+| `/ar` | Manage auto-roles on join |
+| `/rr` | Manage reaction roles |
+| `/jtc` | Configure join-to-create voice channels |
+| `/sstats` | Manage live server stat channels |
+| `/verify` | Verify yourself |
+| `/vadmin` | Configure member verification |
+| `/averify` | Configure automatic verification |
+| `/ticket` | Create and manage ticket panels |
+| `/claim` | Claim a ticket |
+| `/close` | Close a ticket |
+| `/prio` | Set ticket priority |
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### Community
+| Command | Description |
+| --- | --- |
+| `/ann` | Post, template, or schedule announcements |
+| `/apply` | Submit a server application |
+| `/appadmin` | Manage application forms and submissions |
+| `/bday` | Manage member birthdays |
+| `/gcreate` | Create a giveaway |
+| `/gend` | End a giveaway |
+| `/greroll` | Reroll giveaway winners |
+| `/gdel` | Delete a giveaway |
 
-### Moderation & Administration
-- **Mass Actions** - Bulk ban/kick capabilities
-- **User Notes** - Keep detailed moderation records
-- **Case Management** - View and track all mod actions
-
-### Fun & Entertainment
-- **Random Facts** - Learn something new
-- **Wanted Poster** - Create fun wanted images
-- **Text Reversal** - Reverse any text
-
-### Advanced Ticket System
-- **Custom Panels** - Multiple panels with independent channels and ticket categories
-- **Panel Images** - Separate thumbnails and large embed images
-- **Claim & Priority** - Staff ticket management
-- **Ticket Limits** - Prevent spam
-- **Transcript System** - Save ticket history
-
-### Server Stats
-- **Member Counter** - Live member count channels
-- **Voice Counters** - Track voice stats
-- **Dynamic Updates** - Real-time channel updates
-
-### Reaction Roles
-- **Role Assignment** - Self-assignable roles from a menu
-- **Multi-role Support** - Select multiple roles
-
-</td>
-<td width="50%" valign="top">
-
-### Leveling & XP System
-- **XP Tracking** - Automatic message-based XP
-- **Level Roles** - Auto-assign roles by level
-- **Custom Configuration** - Personalize leveling
-
-### Giveaways & Events
-- **Multiple Winners** - Support multi-winner giveaways
-- **Auto Picking** - Automatic winner selection
-- **Reroll System** - Pick new winners if needed
-
-### Announcements
-- **Rich Embeds** - Configure titles, text, colors, thumbnails, and images
-- **Reusable Templates** - Save and reuse server announcement formats
-- **Scheduling** - Post now or schedule a one-time announcement
-
-### Birthday System
-- **Birthday Tracking** - Never miss a birthday
-- **Auto Announcements** - Celebrate automatically
-- **Timezone Support** - Accurate worldwide tracking
-
-### Utility Tools
-- **Report System** - Report issues to staff
-- **Todo Lists** - Personal task management
-- **First Message** - Jump to channel's first message
-
-### Welcome System
-- **Welcome Messages** - Greet new members
-- **Auto Roles** - Assign roles on join
-- **Custom Embeds** - Personalized messages
-  
-### Music
-- **24/7 Mode** - Play music 24/7
-- **Interative Button System** - Manage music through buttons
-- **Supports EVERY platform** - Supports spotify, deezer, youtube, apple music
-  
-</td>
-</tr>
-</table>
-
-## Announcements and Ticket Panels
-
-Announcement commands require **Manage Messages**:
-
-```text
-/announcement post description:"Server update" channel:#announcements
-/announcement template-save name:release title:"Release" description:"Version 2 is live"
-/announcement schedule at:2027-01-01T12:00:00Z template:release
-/announcement schedule-list
-/announcement schedule-cancel id:abcd1234
-```
-
-Scheduled times must be ISO 8601 with a timezone and can be at most one year ahead. Failed deliveries are retried.
-
-Ticket commands require **Manage Channels**. Create up to 20 additional panels with their own channel, category, text, button, thumbnail, and image:
-
-```text
-/ticket panel-create id:billing channel:#billing-help title:"Billing Support" message:"Open a billing ticket."
-/ticket panel-edit id:billing image_url:https://example.com/support-banner.png
-/ticket panel-list
-```
-
-The thumbnail is the small image beside the embed text; the image is the large image below it. Use `/ticket panel-delete` to remove an additional panel. The existing `/ticket dashboard` edits the original panel.
-
-<a name="quick-setup"></a>
-## Quick Setup (Recommended for non-coders)
-
-### Video Tutorial
-For a detailed step-by-step setup guide, watch our comprehensive video tutorial:
-[**Setup Tutorial**](https://www.youtube.com/@TouchDisc)
-
-## Docker Deployment (Recommended)
-
-Ghost runs with Docker Compose.
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/0xcmt/ghost.git
-   cd ghost
-   ```
-
-2. **Configure environment variables:**
-   ```bash
-   cp .env.example .env
-   ```
-   Set `DISCORD_TOKEN`, `CLIENT_ID`, and `GUILD_ID`. Docker Compose also reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` (defaults: `titanbot` / `password` / `titanbot`).
-
-3. **Build and start the containers:**
-   ```bash
-   docker compose up -d --build
-   ```
-
-4. **Check status:**
-   ```bash
-   docker compose ps
-   curl http://localhost:3000/health
-   ```
-
-This starts the bot and PostgreSQL. The compose file sets `POSTGRES_SSL=false` and `AUTO_MIGRATE=true` for the bundled database. Music uses public Lavalink v4 nodes from `lavalink/nodes.json` by default.
+### Leveling
+| Command | Description |
+| --- | --- |
+| `/rank` | Show a member's rank and XP |
+| `/lb` | View the server leaderboard |
+| `/lvl` | Configure leveling settings |
+| `/lvladd` | Add XP or levels to a member |
+| `/lvlrm` | Remove XP or levels from a member |
+| `/lvlset` | Set a member's XP or level |
 
 ### Music
+| Command | Description |
+| --- | --- |
+| `/play` | Play a song or playlist |
+| `/np` | Show the current track |
+| `/queue` | Show the playback queue |
+| `/join` | Join your voice channel |
+| `/music` | Playback controls (loop, shuffle, seek, 24/7) |
 
-Music uses [Lavalink v4](https://github.com/lavalink-devs/Lavalink) via [Riffy](https://github.com/riffy-rb/riffy), similar to [Musicify](https://github.com/codebymitch/Musicify).
+### Utility
+| Command | Description |
+| --- | --- |
+| `/sinfo` | View server information |
+| `/uinfo` | View user information |
+| `/av` | View a user's avatar |
+| `/fmsg` | Jump to the first message in a channel |
+| `/search` | Search Google, dictionary, or Urban Dictionary |
+| `/weather` | Check weather for a city |
+| `/report` | Report a user or configure the report channel |
+| `/todo` | Manage personal and shared todo lists |
+| `/wipe` | Delete your stored user data |
 
-1. By default, the bot loads multiple public v4 SSL nodes from [`lavalink/nodes.json`](lavalink/nodes.json) (sourced from [lavalink.darrennathanael.com](https://lavalink.darrennathanael.com/SSL/Lavalink-SSL/)). Edit that file to add or remove nodes.
-2. To self-host Lavalink instead, run `docker compose --profile local-lavalink up -d` and set single-node env vars in `.env`:
-   ```env
-   LAVALINK_HOST=lavalink
-   LAVALINK_PORT=2333
-   LAVALINK_PASSWORD=youshallnotpass
-   LAVALINK_SECURE=false
-   ```
-   Remove or rename `lavalink/nodes.json` so the bot falls back to those env vars.
-3. Override nodes inline with `LAVALINK_NODES` (JSON array) or point at another file with `LAVALINK_NODES_FILE`.
-4. Use `/play <song>` from a voice channel, or `/join` to connect without playing. Prefix shortcuts: `join`, `np`, `leave`, `pause`, `resume`, `skip`, `stop`, `volume <0-100>`, or `music <subcommand>`. Use `/nowplaying` and `/queue` for status; `/music` for loop, shuffle, seek, and other controls.
+### Tools
+| Command | Description |
+| --- | --- |
+| `/calc` | Evaluate math expressions |
+| `/base` | Convert numbers between bases |
+| `/cd` | Start a countdown timer |
+| `/embed` | Build and send custom embeds |
+| `/pass` | Generate a random password |
+| `/hex` | Preview a hex color |
+| `/poll` | Create a poll |
+| `/ruser` | Pick a random member |
+| `/short` | Shorten a URL |
+| `/time` | Check time in a timezone |
+| `/unix` | Show current Unix timestamps |
 
-### Using GitHub Container Registry
+### Fun
+| Command | Description |
+| --- | --- |
+| `/count` | Counting game |
+| `/fight` | Start a mock fight |
+| `/flip` | Flip a coin |
+| `/roll` | Roll dice |
 
-The bot is automatically published to GitHub Container Registry on every push to main.
+Prefix commands also accept common full names as aliases (for example `timeout`, `leaderboard`, `userinfo`, `serverstats`).
 
+## Setup
+
+### Requirements
+- Node.js >= 20.10.0
+- PostgreSQL 15+
+- Discord bot token and application ID
+
+### Environment
+Copy `.env.example` to `.env` and fill in:
+- `DISCORD_TOKEN`
+- `CLIENT_ID`
+- `GUILD_ID`
+- `DATABASE_URL` or `POSTGRES_URL`
+
+### Run with Docker
 ```bash
-docker pull ghcr.io/0xcmt/ghost:main
+docker compose up -d --build
+docker compose ps
+curl http://localhost:3000/health
 ```
 
-<a name="manual-installation-steps"></a>
-## Manual Installation Steps
+### Run locally
+```bash
+npm install
+npm run migrate
+npm start
+```
 
-### Prerequisites
-- Node.js 20.10.0 or higher
-- PostgreSQL server (recommended) or memory storage fallback
-- Discord bot application with proper intents
+### Music (Lavalink)
+Music uses Lavalink v4 via Riffy. Default public nodes live in `lavalink/nodes.json`.
 
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/0xcmt/ghost.git
-   cd ghost
-   ```
+To run a local Lavalink node with Docker:
+```bash
+docker compose --profile local-lavalink up -d
+```
+Then remove or rename `lavalink/nodes.json` and set `LAVALINK_HOST`, `LAVALINK_PORT`, `LAVALINK_PASSWORD`, and `LAVALINK_SECURE` in `.env`.
 
-2. **Install Dependencies**
-   ```bash
-   npm install
-   ```
+## Scripts
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start the bot |
+| `npm test` | Run tests |
+| `npm run migrate` | Apply database migrations |
+| `npm run migrate:status` | Check migration status |
+| `npm run backup:db` | Back up the database |
+| `npm run restore:db` | Restore a database backup |
+| `npm run backup:drill` | Verify backup restore |
 
-3. **Configure Environment Variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` with your configuration (only the following variables require configuration, leave remaining variables as default):
-   ```env
-   # Discord Bot Configuration
-   DISCORD_TOKEN=your_discord_bot_token_here
-   CLIENT_ID=your_discord_client_id_here
-   GUILD_ID=your_discord_guild_id_here
-
-   # PostgreSQL Configuration (Primary Database)
-   POSTGRES_URL=postgresql://postgres:yourpassword@localhost:5432/titanbot
-   POSTGRES_HOST=localhost
-   POSTGRES_PORT=5432
-   POSTGRES_DB=titanbot
-   POSTGRES_USER=postgres
-   POSTGRES_PASSWORD=yourpassword
-   ```
-
-   Production note:
-   - `NODE_ENV=production`
-   - `LOG_LEVEL=warn` for a clean production console (critical issues + startup status)
-   - `LOG_LEVEL=info` if you want more detailed operational logs
-   - If your chosen `PORT` is already used, Ghost tries the next port(s)
-
-   Environment options reference:
-   - `NODE_ENV`: `development`, `production`, `test` (any non-`production` value is treated as non-production)
-   - `LOG_LEVEL`: `error`, `warn`, `info`, `http`, `verbose`, `debug`, `silly`
-   - Accepted aliases for `LOG_LEVEL` in this bot: `warns`, `warning`, `warnings` → `warn`
-
-   Recommended production `.env` (easy mode + default mode):
-   ```env
-   NODE_ENV=production
-   LOG_LEVEL=warn
-   WEB_HOST=0.0.0.0
-   PORT=3000
-   PORT_RETRY_ATTEMPTS=5
-   ```
-   This gives clear startup/online status messages while keeping logs simple for non-technical operators.
-   If port `3000` is busy, the bot tries the next available ports automatically (up to `PORT_RETRY_ATTEMPTS`).
-
-### Multiple servers
-
-Slash commands are registered **globally** on startup (via `CLIENT_ID`), so the bot works in every server it is invited to. `GUILD_ID` stays in the tutorial `.env` for setup steps but is not used for command registration.
-
-Notes:
-- Global slash commands may take up to about an hour to propagate on first deploy
-- Each server has **isolated** data: config, tickets, leveling, dashboards, warnings, etc. (all keys are scoped as `guild:{guildId}:...`)
-- In the [Discord Developer Portal](https://discord.com/developers/applications), ensure your bot is not restricted to a single guild if you plan to invite it elsewhere
-- Generate an OAuth2 invite URL from the [Discord Developer Portal](https://discord.com/developers/applications) (OAuth2 → URL Generator, scopes: `bot` and `applications.commands`)
-
-4. **Setup PostgreSQL Database** (Optional but recommended)
-   ```bash
-   # Create database and user
-   createdb titanbot
-   createuser titanbot
-   psql -c "ALTER USER titanbot PASSWORD 'yourpassword';"
-   psql -c "GRANT ALL PRIVILEGES ON DATABASE titanbot TO titanbot;"
-   ```
-
-5. **Verify Database Setup**
-   ```bash
-   npm run migrate:check
-   ```
-
-6. **Start the Bot**
-   ```bash
-   npm start
-   ```
-
-> **Note on database migrations:** Schema tables and legacy key migrations run
-> **automatically on startup**, so` managed hosts like **Railway** need no manual
-> migration step — just deploy/restart. To disable auto-migration set
-> `AUTO_MIGRATE=false`. You can still run a manual key migration locally with
-> `node scripts/migrate-keys.js --dry-run` (preview) or `node scripts/migrate-keys.js`.
-<a name="bot-intents"></a>
-
-## Required Bot Intents
-Ghost requires the following Discord intents:
-- **Guilds**
-- **Guild Messages**
-- **Message Content**
-- **Guild Members**
-- **Guild Message Reactions**
-- **Guild Voice States**
-- **Direct Messages**
-- **Bot**
-- **Applications.commands**
-
-### Required Permissions
-- **View Channels**
-- **Send Messages**
-- **Embed Links**
-- **Attach Files**
-- **Read Message History**
-- **Manage Messages**
-- **Manage Channels**
-- **Manage Roles**
-- **Kick Members**
-- **Manage Messages**
-- **Ban Members**
-- **Moderate Members**
-- **Connect**
-
-## License
-
-Ghost is released under the MIT License. See [LICENSE](LICENSE) for details.
-
-## Thank You
-
-Thanks for using Ghost.
-
-*Last updated: May 2026*
+## Health Endpoints
+- `GET /` — Status and version
+- `GET /health` — Process health check
+- `GET /ready` — Readiness check

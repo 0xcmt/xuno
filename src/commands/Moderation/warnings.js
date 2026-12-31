@@ -8,7 +8,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("warnings")
+        .setName("warns")
         .setDescription("View all warnings for a user")
         .addUserOption((o) =>
             o
@@ -17,7 +17,7 @@ export default {
                 .setDescription("User to check warnings for"),
         )
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
-    category: "moderation",
+    category: 'Moderation',
 
     async execute(interaction, config, client) {
         const deferSuccess = await InteractionHelper.safeDefer(interaction);

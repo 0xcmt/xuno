@@ -24,18 +24,129 @@ export function normalizeTemplateName(value) {
   return name;
 }
 
+const DISCORD_EMBED_DESCRIPTION_LIMIT = 4096;
+const DISCORD_PLAIN_MESSAGE_LIMIT = 2000;
+const DISCORD_EMBED_TOTAL_LIMIT = 6000;
+const DISCORD_MAX_EMBEDS_PER_MESSAGE = 10;
+
+export const ANNOUNCEMENT_MODES = ['embed', 'plain'];
+export const ANNOUNCEMENT_OVERFLOW_MODES = ['single', 'split'];
+
+export function splitMessageText(text, maxLength = DISCORD_PLAIN_MESSAGE_LIMIT) {
+  const input = String(text || '');
+  if (!input) return [];
+  if (input.length <= maxLength) return [input];
+
+  const chunks = [];
+  let remaining = input;
+
+  while (remaining.length > maxLength) {
+    let splitAt = -1;
+    const slice = remaining.slice(0, maxLength);
+
+    const doubleNewline = slice.lastIndexOf('\n\n');
+    if (doubleNewline > 0) {
+      splitAt = doubleNewline;
+    } else {
+      const newline = slice.lastIndexOf('\n');
+      if (newline > 0) {
+        splitAt = newline;
+      } else {
+        const space = slice.lastIndexOf(' ');
+        if (space > 0) {
+          splitAt = space;
+        }
+      }
+    }
+
+    if (splitAt <= 0) {
+      chunks.push(remaining.slice(0, maxLength));
+      remaining = remaining.slice(maxLength);
+    } else {
+      chunks.push(remaining.slice(0, splitAt).trimEnd());
+      remaining = remaining.slice(splitAt).replace(/^\s+/, '');
+    }
+  }
+
+  if (remaining) {
+    chunks.push(remaining);
+  }
+
+  return chunks;
+}
+
+function getEmbedCharacterCount(embed) {
+  const json = typeof embed.toJSON === 'function' ? embed.toJSON() : embed;
+  let total = 0;
+  if (json.title) total += json.title.length;
+  if (json.description) total += json.description.length;
+  if (json.footer?.text) total += json.footer.text.length;
+  if (json.author?.name) total += json.author.name.length;
+  if (Array.isArray(json.fields)) {
+    for (const field of json.fields) {
+      if (field.name) total += field.name.length;
+      if (field.value) total += field.value.length;
+    }
+  }
+  return total;
+}
+
+export function normalizeAnnouncementMention(value) {
+  if (!value) return 'none';
+  const raw = String(value).trim();
+  const lower = raw.toLowerCase();
+  if (lower === 'none') return 'none';
+  if (lower === 'everyone' || lower === '@everyone') return 'everyone';
+  if (lower === 'here' || lower === '@here') return 'here';
+  if (/^\d{17,20}$/.test(raw)) return raw;
+  throw invalid('Mention must be none, everyone, here, or a valid role ID.');
+}
+
+export function formatMentionContent(mention) {
+  if (!mention || mention === 'none') return null;
+  if (mention === 'everyone') return '@everyone';
+  if (mention === 'here') return '@here';
+  return `<@&${mention}>`;
+}
+
+export function buildAllowedMentions(mention) {
+  if (!mention || mention === 'none') return { parse: [] };
+  if (mention === 'everyone' || mention === 'here') return { parse: ['everyone'] };
+  return { parse: [], roles: [mention] };
+}
+
 export function normalizeAnnouncementPayload(payload = {}) {
   const title = String(payload.title || '').trim();
   const description = String(payload.description || '').trim();
   const color = String(payload.color || '').trim();
+  const mode = String(payload.mode || 'embed').trim().toLowerCase();
+  const overflow = String(payload.overflow || 'single').trim().toLowerCase();
+  const mention = normalizeAnnouncementMention(payload.mention);
 
+  if (!ANNOUNCEMENT_MODES.includes(mode)) {
+    throw invalid('Mode must be `embed` or `plain`.');
+  }
+  if (!ANNOUNCEMENT_OVERFLOW_MODES.includes(overflow)) {
+    throw invalid('Overflow must be `single` or `split`.');
+  }
   if (!title && !description) {
     throw invalid('Add a title or description to the announcement.');
   }
   if (title.length > 256) throw invalid('Title must be 256 characters or fewer.');
-  if (description.length > 4000) throw invalid('Description must be 4000 characters or fewer.');
   if (color && !/^#?[0-9a-f]{6}$/i.test(color)) {
     throw invalid('Color must be a six-digit hex value, such as #111111.');
+  }
+
+  if (overflow === 'single') {
+    if (mode === 'embed' && description.length > DISCORD_EMBED_DESCRIPTION_LIMIT) {
+      throw invalid(`Description must be ${DISCORD_EMBED_DESCRIPTION_LIMIT} characters or fewer in single-embed mode.`);
+    }
+    if (mode === 'plain') {
+      const combined = [formatMentionContent(mention), title, description].filter(Boolean).join('\n\n');
+      if (combined.length > DISCORD_PLAIN_MESSAGE_LIMIT) {
+        throw invalid(`Plain message must be ${DISCORD_PLAIN_MESSAGE_LIMIT} characters or fewer in single-message mode.`);
+      }
+    }
   }
 
   let imageUrl;
@@ -53,17 +164,87 @@ export function normalizeAnnouncementPayload(payload = {}) {
     color: color ? `#${color.replace(/^#/, '')}` : '#111111',
     imageUrl,
     thumbnailUrl,
+    mode,
+    overflow,
+    mention,
   };
 }
 
 export function buildAnnouncementEmbed(payload) {
-  const normalized = normalizeAnnouncementPayload(payload);
+  const normalized = normalizeAnnouncementPayload({ ...payload, mode: 'embed' });
   const embed = new EmbedBuilder().setColor(normalized.color);
   if (normalized.title) embed.setTitle(normalized.title);
   if (normalized.description) embed.setDescription(normalized.description);
   if (normalized.thumbnailUrl) embed.setThumbnail(normalized.thumbnailUrl);
   if (normalized.imageUrl) embed.setImage(normalized.imageUrl);
   return embed;
+}
+
+export function buildAnnouncementMessages(payload) {
+  const normalized = normalizeAnnouncementPayload(payload);
+  const mentionText = formatMentionContent(normalized.mention);
+  const allowedMentions = buildAllowedMentions(normalized.mention);
+
+  if (normalized.mode === 'plain') {
+    const body = [normalized.title, normalized.description].filter(Boolean).join('\n\n');
+    const fullText = [mentionText, body].filter(Boolean).join('\n');
+    const chunks = normalized.overflow === 'split'
+      ? splitMessageText(fullText, DISCORD_PLAIN_MESSAGE_LIMIT)
+      : [fullText];
+    return chunks.map((content) => ({ content, allowedMentions }));
+  }
+
+  const descChunks = normalized.description
+    ? (normalized.overflow === 'split'
+      ? splitMessageText(normalized.description, DISCORD_EMBED_DESCRIPTION_LIMIT)
+      : [normalized.description])
+    : [null];
+
+  const embeds = descChunks.map((chunk, index) => {
+    const embed = new EmbedBuilder().setColor(normalized.color);
+    if (index === 0) {
+      if (normalized.title) embed.setTitle(normalized.title);
+      if (normalized.thumbnailUrl) embed.setThumbnail(normalized.thumbnailUrl);
+    }
+    if (chunk) embed.setDescription(chunk);
+    if (index === descChunks.length - 1 && normalized.imageUrl) {
+      embed.setImage(normalized.imageUrl);
+    }
+    return embed;
+  });
+
+  if (normalized.overflow === 'single') {
+    return [{
+      ...(mentionText ? { content: mentionText } : {}),
+      embeds,
+      allowedMentions,
+    }];
+  }
+
+  const batches = [];
+  let currentBatch = [];
+  let currentChars = 0;
+
+  for (const embed of embeds) {
+    const size = getEmbedCharacterCount(embed);
+    if (
+      currentBatch.length > 0
+      && (currentBatch.length >= DISCORD_MAX_EMBEDS_PER_MESSAGE || currentChars + size > DISCORD_EMBED_TOTAL_LIMIT)
+    ) {
+      batches.push(currentBatch);
+      currentBatch = [];
+      currentChars = 0;
+    }
+    currentBatch.push(embed);
+    currentChars += size;
+  }
+  if (currentBatch.length > 0) batches.push(currentBatch);
+
+  return batches.map((batch, index) => ({
+    ...(index === 0 && mentionText ? { content: mentionText } : {}),
+    embeds: batch,
+    allowedMentions,
+  }));
 }
 
 async function resolveAnnouncementChannel(guild, channelId) {
@@ -87,10 +268,13 @@ async function resolveAnnouncementChannel(guild, channelId) {
 
 export async function postAnnouncement(guild, channelId, payload) {
   const channel = await resolveAnnouncementChannel(guild, channelId);
-  return channel.send({
-    embeds: [buildAnnouncementEmbed(payload)],
-    allowedMentions: { parse: [] },
-  });
+  const messages = buildAnnouncementMessages(payload);
+  let firstMessage = null;
+  for (const messagePayload of messages) {
+    const sent = await channel.send(messagePayload);
+    if (!firstMessage) firstMessage = sent;
+  }
+  return firstMessage;
 }
 
 export async function saveAnnouncementTemplate(client, guildId, name, payload) {

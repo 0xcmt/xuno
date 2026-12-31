@@ -4,10 +4,10 @@
 
 /** Top-level commands that cannot be invoked via prefix at all. */
 export const SLASH_ONLY_COMMANDS = new Set([
-  'configwizard',
+  'rc',
   'help',
-  'embedbuilder',
-  'wipedata',
+  'embed',
+  'wipe',
   'apply',
 ]);
 
@@ -33,7 +33,7 @@ export const COMMAND_BLOCKED_SUBCOMMANDS = {
     'clear',
     '247',
   ]),
-  birthday: new Set(['setchannel']),
+  bday: new Set(['setchannel']),
   report: new Set(['setchannel']),
 };
 

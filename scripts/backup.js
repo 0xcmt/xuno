@@ -104,7 +104,7 @@ async function run() {
 
   const outputPath = args.output
     ? path.resolve(args.output)
-    : path.join(backupDir, `bravo-0-7-backup-${createTimestamp()}.dump`);
+    : path.join(backupDir, `cudane-backup-${createTimestamp()}.dump`);
 
   const dumpArgs = [
     '--format=custom',

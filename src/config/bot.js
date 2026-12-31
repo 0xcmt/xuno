@@ -140,7 +140,7 @@ export const botConfig = {
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Simon \"Ghost\" Riley",
+      text: "Cudane",
       // Footer icon URL (null = no icon).
       icon: null,
     },
@@ -379,7 +379,7 @@ export const botConfig = {
     errorOccurred: "Command failed. Try again.",
     missingPermissions: "I need more permissions.",
     commandDisabled: "This command is disabled.",
-    maintenanceMode: "Ghost is under maintenance.",
+    maintenanceMode: "Cudane is under maintenance.",
   },
 
   // =========================

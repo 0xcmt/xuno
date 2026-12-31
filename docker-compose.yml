@@ -1,7 +1,7 @@
 services:
   bot:
     build: .
-    container_name: bravo-0-7
+    container_name: cudane
     restart: unless-stopped
     env_file:
       - .env
@@ -35,24 +35,24 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - bravo-0-7-network
+      - cudane-network
 
   lavalink:
     profiles:
       - local-lavalink
     image: ghcr.io/lavalink-devs/lavalink:4
-    container_name: bravo-0-7-lavalink
+    container_name: cudane-lavalink
     restart: unless-stopped
     environment:
       - LAVALINK_PASSWORD=${LAVALINK_PASSWORD:-youshallnotpass}
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml
     networks:
-      - bravo-0-7-network
+      - cudane-network
 
   db:
     image: postgres:15-alpine
-    container_name: bravo-0-7-db
+    container_name: cudane-db
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-titanbot}
@@ -66,10 +66,10 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - bravo-0-7-network
+      - cudane-network
 
 networks:
-  bravo-0-7-network:
+  cudane-network:
     driver: bridge
 
 volumes:

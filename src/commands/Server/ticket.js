@@ -207,7 +207,7 @@ export default {
                 .setName("panel-list")
                 .setDescription("List the server's additional ticket panels"),
         ),
-    category: "ticket",
+    category: 'Server',
 
     async execute(interaction, config, client) {
         const deferred = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });

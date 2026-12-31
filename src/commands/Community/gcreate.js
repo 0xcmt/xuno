@@ -19,6 +19,7 @@ const GIVEAWAY_MIN_WINNERS = botConfig.giveaways?.minimumWinners ?? 1;
 const GIVEAWAY_MAX_WINNERS = botConfig.giveaways?.maximumWinners ?? 10;
 
 export default {
+  category: 'Community',
     data: new SlashCommandBuilder()
         .setName("gcreate")
         .setDescription("Starts a new giveaway in a specified channel.")

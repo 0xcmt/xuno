@@ -5,9 +5,10 @@ import { logger } from '../../utils/logger.js';
 
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 export default {
+  category: 'Utility',
     slashOnly: true,
     data: new SlashCommandBuilder()
-        .setName('wipedata')
+        .setName('wipe')
         .setDescription('Delete all your personal data from the bot (irreversible)'),
 
     async execute(interaction, guildConfig, client) {

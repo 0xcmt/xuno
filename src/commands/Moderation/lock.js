@@ -13,7 +13,7 @@ export default {
       "Locks the current channel (prevents @everyone from sending messages).",
     )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
-  category: "moderation",
+  category: 'Moderation',
 
   async execute(interaction, config, client) {
     const deferSuccess = await InteractionHelper.safeDefer(interaction);

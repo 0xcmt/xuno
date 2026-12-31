@@ -6,8 +6,9 @@ import { getColor } from '../../config/bot.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
-        .setName('randomuser')
+        .setName('ruser')
         .setDescription('Select a random user from the server')
         .addRoleOption(option =>
             option.setName('role')

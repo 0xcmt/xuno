@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import { Client, Collection, GatewayIntentBits } from 'discord.js';
 import { REST } from '@discordjs/rest';
 import express from 'express';
@@ -19,7 +19,7 @@ import { shutdownMusic } from './services/music/playerHandler.js';
 import pkg from '../package.json' with { type: 'json' };
 import { EXPECTED_SCHEMA_VERSION, EXPECTED_SCHEMA_LABEL } from './config/database/schemaVersion.js';
 
-class Ghost extends Client {
+class Cudane extends Client {
   constructor() {
     super({
       intents: [
@@ -51,7 +51,7 @@ class Ghost extends Client {
 
   async start() {
     try {
-      startupLog('Starting Ghost...');
+      startupLog('Starting Cudane...');
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       startupLog('Initializing database...');
@@ -205,7 +205,7 @@ class Ghost extends Client {
 
     app.get('/', (req, res) => {
       res.status(200).json({ 
-        message: 'Ghost is online',
+        message: 'Cudane is online',
         version: pkg.version,
         timestamp: new Date().toISOString()
       });
@@ -390,7 +390,7 @@ class Ghost extends Client {
 }
 
 try {
-  const bot = new Ghost();
+  const bot = new Cudane();
   
   const setupShutdown = () => {
     process.on('SIGTERM', () => bot.shutdown('SIGTERM'));
@@ -430,4 +430,4 @@ try {
   process.exit(1);
 }
 
-export default Ghost;
+export default Cudane;

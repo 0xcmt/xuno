@@ -12,6 +12,7 @@ import { logEvent, EVENT_TYPES } from '../../services/loggingService.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
+  category: 'Community',
     data: new SlashCommandBuilder()
         .setName("gend")
         .setDescription(

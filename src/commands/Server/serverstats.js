@@ -11,8 +11,9 @@ import { handleDelete } from './modules/serverstats_delete.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
+  category: 'Server',
     data: new SlashCommandBuilder()
-        .setName("serverstats")
+        .setName("sstats")
         .setDescription("Manage server statistics that track member counts and channel data")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .addSubcommand(subcommand =>

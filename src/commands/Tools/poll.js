@@ -7,6 +7,7 @@ import { buildPollEmbed } from '../../utils/polls.js';
 const MAX_OPTIONS = 10;
 
 export default {
+  category: 'Tools',
     data: new SlashCommandBuilder()
         .setName('poll')
         .setDescription('Create a simple poll with up to 10 options')

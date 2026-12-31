@@ -7,7 +7,7 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName("shorten")
+        .setName("short")
         .setDescription("Shorten a URL using is.gd")
         .addStringOption(option =>
             option

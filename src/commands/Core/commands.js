@@ -22,13 +22,13 @@ import {
   createDashboardCollectorFilter,
   isCommandAccessCustomId,
 } from './modules/commands_dashboard.js';
+import { sortCategories } from '../../config/commands/commandCategories.js';
 
 const DASHBOARD_TIMEOUT_MS = 10 * 60 * 1000;
 
 function buildCategoryChoices(client) {
   const registry = buildCommandRegistry(client);
-  return [...registry.values()]
-    .sort((a, b) => a.displayName.localeCompare(b.displayName))
+  return sortCategories([...registry.values()])
     .slice(0, 25)
     .map((category) => ({
       name: category.displayName.slice(0, 100),
@@ -47,7 +47,7 @@ async function ensureManageGuild(interaction) {
 
 export default {
   data: new SlashCommandBuilder()
-    .setName('commands')
+    .setName('cmds')
     .setDescription('Enable or disable bot commands and categories for this server')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setDMPermission(false)

@@ -4,8 +4,9 @@ import { logger } from '../../utils/logger.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 
 export default {
+  category: 'Utility',
     data: new SlashCommandBuilder()
-    .setName("serverinfo")
+    .setName("sinfo")
     .setDescription("Get detailed information about the server"),
 
   async execute(interaction) {
