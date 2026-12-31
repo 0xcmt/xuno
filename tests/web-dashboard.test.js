@@ -119,7 +119,7 @@ test('public legal pages, SPA dashboard, and catalog are reachable without admin
   const ppHtml = await req('GET', '/privacy', { key: null });
   assert.equal(ppHtml.status, 200);
   assert.match(ppHtml.contentType, /text\/html/);
-  assert.match(ppHtml.data, /Xuto/);
+  assert.match(ppHtml.data, /Xuno/);
   assert.match(ppHtml.data, /Telegram/);
   assert.doesNotMatch(ppHtml.data, /<script>/i, 'legal markdown must not inject raw <script>');
 
@@ -137,11 +137,11 @@ test('public legal pages, SPA dashboard, and catalog are reachable without admin
   const dash = await req('GET', '/dashboard', { key: null });
   assert.equal(dash.status, 200);
   assert.match(dash.contentType, /text\/html/);
-  assert.match(dash.data, /Xuto/);
+  assert.match(dash.data, /Xuno/);
 
   const cat = await req('GET', '/api/public/catalog', { key: null });
   assert.equal(cat.status, 200);
-  assert.equal(cat.data.brand, 'Xuto');
+  assert.equal(cat.data.brand, 'Xuno');
   assert.ok(cat.data.texts && typeof cat.data.texts === 'object');
   assert.ok(Array.isArray(cat.data.permissionLevels));
   assert.deepEqual(cat.data.docs, { privacy: '/privacy', terms: '/terms' });
@@ -162,7 +162,7 @@ test('admin API auth: 503 when unconfigured, 401 on wrong/missing key, Bearer an
 
   const viaHeader = await req('GET', '/api/admin/status', { key: ADMIN_KEY });
   assert.equal(viaHeader.status, 200);
-  assert.equal(viaHeader.data.brand, 'Xuto');
+  assert.equal(viaHeader.data.brand, 'Xuno');
   assert.equal(viaHeader.data.platforms.telegram.active, true);
 
   const viaBearer = await req('GET', '/api/admin/status', { rawAuth: `Bearer ${ADMIN_KEY}` });
@@ -221,7 +221,7 @@ test('REST branding CRUD + color validation + reset', async () => {
 
   const del = await req('DELETE', base);
   assert.equal(del.status, 200);
-  assert.equal(del.data.branding.name, 'Xuto');
+  assert.equal(del.data.branding.name, 'Xuno');
 });
 
 test('REST texts CRUD (including custom keys and dot-key DELETE) + catalog filtering', async () => {

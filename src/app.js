@@ -49,7 +49,7 @@ export function resolveEnabledPlatforms(env = process.env) {
 /**
  * Discord adapter client (kept as a discord.js Client subclass for full ecosystem compatibility).
  */
-export class Xuto extends Client {
+export class Xuno extends Client {
   constructor() {
     super({
       intents: [
@@ -221,7 +221,7 @@ export class XutoRuntime {
 
   async startDiscord() {
     const token = this.env.DISCORD_TOKEN || this.env.TOKEN;
-    const client = new Xuto();
+    const client = new Xuno();
     this.discordClient = client;
     client.db = this.db;
 
@@ -360,8 +360,8 @@ export class XutoRuntime {
 
     app.get('/', (req, res) => {
       res.status(200).json({
-        name: 'Xuto',
-        message: 'Xuto is online',
+        name: 'Xuno',
+        message: 'Xuno is online',
         version: pkg.version,
         platforms: this.platforms,
         links: {

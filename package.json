@@ -1,7 +1,7 @@
 {
-  "name": "xuto",
+  "name": "xuno",
   "version": "2.1.0",
-  "description": "Xuto — multi-platform Discord and Telegram bot with deep per-server configuration and Control Center dashboards.",
+  "description": "Xuno — multi-platform Discord and Telegram bot with deep per-server configuration and Control Center dashboards.",
   "main": "src/app.js",
   "type": "module",
   "scripts": {

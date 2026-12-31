@@ -5,7 +5,7 @@ import { TELEGRAM_COMMANDS } from './commands.js';
 import { knownTelegramChats } from './context.js';
 
 /**
- * Create and start a grammy Telegram bot instance with all Xuto handlers.
+ * Create and start a grammy Telegram bot instance with all Xuno handlers.
  * Does not block on polling forever — starts long polling in background and resolves once initialized.
  */
 export async function startTelegramPlatform({ token, client = null, onReady = null } = {}) {

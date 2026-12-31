@@ -530,10 +530,10 @@ export function describePromptInput(actionId, config = {}) {
   const target = tail || sub || '';
 
   const map = {
-    'prefix:primary': ['New Primary Prefix', `Example: !, ?, . or xuto! (current: ${config.prefix || '!'})`],
+    'prefix:primary': ['New Primary Prefix', `Example: !, ?, . or xuno! (current: ${config.prefix || '!'})`],
     'prefix:add': ['Add Prefix', 'Enter an additional prefix to accept (e.g. `?` or `!`)'],
     'prefix:remove': ['Remove Prefix', 'Type the exact prefix you want to remove (or `reset` to restore default)'],
-    'brand:name': ['Brand Name', 'Enter a brand name (or `reset` to restore Xuto)'],
+    'brand:name': ['Brand Name', 'Enter a brand name (or `reset` to restore Xuno)'],
     'brand:footerText': ['Footer Text', 'Enter footer text for embeds (or `reset` for default)'],
     'brand:thumbnail': ['Thumbnail URL', 'Enter an https:// image URL (or `none` to clear)'],
     'brand:footerIcon': ['Footer Icon URL', 'Enter an https:// icon URL (or `none` to clear)'],

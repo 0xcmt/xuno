@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Xuto** ("the Bot", "we") respects your privacy. This policy explains what data Xuto collects, why, and your choices. By adding or using Xuto on Discord or Telegram, you agree to this policy.
+**Xuno** ("the Bot", "we") respects your privacy. This policy explains what data Xuno collects, why, and your choices. By adding or using Xuno on Discord or Telegram, you agree to this policy.
 
 ## 1. Data We Collect and Store
 
@@ -13,7 +13,7 @@
 
 ## 2. How We Use Data
 
-We use stored data only to operate, customize, secure, and maintain Xuto's features for your server or group, and to diagnose errors and prevent abuse.
+We use stored data only to operate, customize, secure, and maintain Xuno's features for your server or group, and to diagnose errors and prevent abuse.
 
 ## 3. Storage and Retention
 
@@ -24,13 +24,13 @@ We use stored data only to operate, customize, secure, and maintain Xuto's featu
 
 ## 4. Third-Party Services
 
-Xuto runs on **Discord** and/or **Telegram**, which process data under their own privacy policies. If enabled, optional integrations (such as Lavalink music nodes or external lookup APIs) receive only the minimum request data needed (for example, a search query or music URL).
+Xuno runs on **Discord** and/or **Telegram**, which process data under their own privacy policies. If enabled, optional integrations (such as Lavalink music nodes or external lookup APIs) receive only the minimum request data needed (for example, a search query or music URL).
 
 ## 5. Your Rights and Choices
 
 - **View or change settings:** use the in-chat Control Center (`/dashboard` or `/rc`), command settings, or the web dashboard.
 - **Delete warnings/notes/birthdays/todos:** server moderators or you (for your own submissions, where supported) can remove them.
-- **Delete server/group data:** reset configuration in the dashboard, or remove Xuto and ask the bot operator to purge remaining records.
+- **Delete server/group data:** reset configuration in the dashboard, or remove Xuno and ask the bot operator to purge remaining records.
 - **Request access or deletion:** contact the bot operator or server administrator listed below, and we will handle verified requests within a reasonable timeframe (typically within 30 days).
 
 ## 6. Security
@@ -39,6 +39,6 @@ Access to administrative dashboards and configuration APIs requires authenticati
 
 ## 7. Changes and Contact
 
-Material changes to this policy will be noted by updating this file (and its date below). Questions or deletion requests: **Contact your Xuto bot operator / server administrator** (set your contact link via `SUPPORT_URL` or in your deployment README).
+Material changes to this policy will be noted by updating this file (and its date below). Questions or deletion requests: **Contact your Xuno bot operator / server administrator** (set your contact link via `SUPPORT_URL` or in your deployment README).
 
 _Last updated: December 2026_

@@ -1,7 +1,7 @@
 services:
   bot:
     build: .
-    container_name: xuto
+    container_name: xuno
     restart: unless-stopped
     env_file:
       - .env
@@ -22,12 +22,12 @@ services:
       - DASHBOARD_ADMIN_KEY=${DASHBOARD_ADMIN_KEY:-}
       - SUPPORT_URL=${SUPPORT_URL:-}
       - MUSIC_ENABLED=${MUSIC_ENABLED:-true}
-      - DATABASE_URL=postgres://${POSTGRES_USER:-xuto}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuto}
-      - POSTGRES_URL=postgres://${POSTGRES_USER:-xuto}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuto}
+      - DATABASE_URL=postgres://${POSTGRES_USER:-xuno}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuno}
+      - POSTGRES_URL=postgres://${POSTGRES_USER:-xuno}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuno}
       - POSTGRES_HOST=db
       - POSTGRES_PORT=5432
-      - POSTGRES_DB=${POSTGRES_DB:-xuto}
-      - POSTGRES_USER=${POSTGRES_USER:-xuto}
+      - POSTGRES_DB=${POSTGRES_DB:-xuno}
+      - POSTGRES_USER=${POSTGRES_USER:-xuno}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_SSL=false
       - AUTO_MIGRATE=true
@@ -47,29 +47,29 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - xuto-network
+      - xuno-network
 
   lavalink:
     profiles:
       - local-lavalink
     image: ghcr.io/lavalink-devs/lavalink:4
-    container_name: xuto-lavalink
+    container_name: xuno-lavalink
     restart: unless-stopped
     environment:
       - LAVALINK_PASSWORD=${LAVALINK_PASSWORD:-youshallnotpass}
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml
     networks:
-      - xuto-network
+      - xuno-network
 
   db:
     image: postgres:15-alpine
-    container_name: xuto-db
+    container_name: xuno-db
     restart: unless-stopped
     environment:
-      - POSTGRES_USER=${POSTGRES_USER:-xuto}
+      - POSTGRES_USER=${POSTGRES_USER:-xuno}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
-      - POSTGRES_DB=${POSTGRES_DB:-xuto}
+      - POSTGRES_DB=${POSTGRES_DB:-xuno}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -78,10 +78,10 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - xuto-network
+      - xuno-network
 
 networks:
-  xuto-network:
+  xuno-network:
     driver: bridge
 
 volumes:

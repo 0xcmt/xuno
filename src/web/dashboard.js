@@ -87,7 +87,7 @@ export function markdownToHtml(markdown) {
 function renderDocPage(title, markdown) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} — Xuto</title>
+<title>${escapeHtml(title)} — Xuno</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1117;color:#e6e8ef;max-width:820px;margin:0 auto;padding:32px 20px;line-height:1.6}
 h1{color:#fff;border-bottom:2px solid #5865F2;padding-bottom:10px}h2{color:#c9d1ff;margin-top:28px}
@@ -221,7 +221,7 @@ export function createDashboardRouter(options = {}) {
   router.get('/api/admin/status', (req, res) => {
     const dc = getDiscordClient();
     res.json({
-      brand: 'Xuto',
+      brand: 'Xuno',
       platforms: {
         discord: { active: Boolean(dc?.isReady?.()), guilds: dc?.guilds?.cache?.size || 0, commands: dc?.commands?.size || 0 },
         telegram: { active: Boolean(getTelegramInfo()?.active), chatsCached: getTelegramInfo()?.chats || 0 },
@@ -617,7 +617,7 @@ export function createDashboardRouter(options = {}) {
 function renderDashboardHtml() {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xuto — Web Control Center</title>
+<title>Xuno — Web Control Center</title>
 <style>
 :root{--bg:#0e1016;--panel:#171b26;--panel2:#1f2533;--border:#2b3346;--text:#e8ebf3;--muted:#99a3b8;--accent:#5865F2;--green:#2ecc71;--red:#e74c3c;--amber:#f39c12}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
@@ -651,7 +651,7 @@ a{color:#8ab4ff}
 input[type="color"]{padding:2px;height:38px;width:52px;cursor:pointer}
 </style></head><body>
 <header>
-  <div class="brand"><span>Xuto</span> Web Control Center <span class="muted small" id="statusLine"></span></div>
+  <div class="brand"><span>Xuno</span> Web Control Center <span class="muted small" id="statusLine"></span></div>
   <div class="conn">
     <select id="platform"><option value="discord">Discord</option><option value="telegram">Telegram</option></select>
     <input id="scopeId" placeholder="Server / Chat ID" list="scopeList" style="width:190px">
@@ -737,7 +737,7 @@ function render() {
   const el = $('content');
   if (!state.config) return;
   const c = state.config;
-  const b = Object.assign({ name: 'Xuto', footerText: 'Xuto', showFooter: true, stripEmojis: true, colors: {} }, c.branding || {});
+  const b = Object.assign({ name: 'Xuno', footerText: 'Xuno', showFooter: true, stripEmojis: true, colors: {} }, c.branding || {});
   b.colors = Object.assign({ primary: '#5865F2', secondary: '#2B2D31', success: '#2ECC71', error: '#E74C3C', warning: '#F39C12', info: '#3498DB' }, b.colors || {});
 
   if (currentTab === 'overview') {
@@ -967,7 +967,7 @@ async function exportJson() {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'xuto-config-' + ctx().s + '.json';
+    a.download = 'xuno-config-' + ctx().s + '.json';
     a.click();
   } catch (e) { toast(e.message, true); }
 }

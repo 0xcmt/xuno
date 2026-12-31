@@ -231,8 +231,8 @@ export async function handleTelegramDashboardCallback(ctx, session, commandsSour
     try {
       const { InputFile } = await import('grammy');
       await ctx.replyWithDocument(
-        new InputFile(Buffer.from(json, 'utf8'), `xuto-config-${session.scopeId}.json`),
-        { caption: 'Xuto configuration export — import it from Backup & Reset or the web dashboard.' },
+        new InputFile(Buffer.from(json, 'utf8'), `xuno-config-${session.scopeId}.json`),
+        { caption: 'Xuno configuration export — import it from Backup & Reset or the web dashboard.' },
       );
     } catch {
       await replyTelegram(ctx, `<pre>${escapeHtml(json.slice(0, 3800))}</pre>`, { rawHtml: true });

@@ -1,6 +1,6 @@
-# Xuto
+# Xuno
 
-Xuto is a multi-platform **Discord + Telegram** bot built with `discord.js`, `grammy`, and PostgreSQL.
+Xuno is a multi-platform **Discord + Telegram** bot built with `discord.js`, `grammy`, and PostgreSQL.
 
 Run it on Discord only, Telegram only, or **both at once** sharing one PostgreSQL database, one configuration engine, and one Control Center core.
 
@@ -28,7 +28,7 @@ Set `SUPPORT_URL` in `.env` so operator contact details are included in public m
 
 ### Requirements
 - Node.js >= 20.10.0
-- PostgreSQL 15+ (optional for local testing — Xuto falls back to in-memory storage in degraded mode, losing data on restart)
+- PostgreSQL 15+ (optional for local testing — Xuno falls back to in-memory storage in degraded mode, losing data on restart)
 - A Discord bot token (`DISCORD_TOKEN`) and/or a Telegram bot token from [@BotFather](https://t.me/BotFather) (`TELEGRAM_BOT_TOKEN`)
 
 ### Environment setup
@@ -42,7 +42,7 @@ DISCORD_TOKEN=your_discord_token
 CLIENT_ID=your_application_id
 COMMAND_PREFIX=!
 DASHBOARD_ADMIN_KEY=choose-a-long-random-secret
-POSTGRES_URL=postgresql://postgres:password@localhost:5432/xuto
+POSTGRES_URL=postgresql://postgres:password@localhost:5432/xuno
 ```
 
 Run Telegram only:
@@ -52,7 +52,7 @@ TELEGRAM_BOT_TOKEN=123456789:AA...
 TELEGRAM_OWNER_IDS=123456789
 COMMAND_PREFIX=!
 DASHBOARD_ADMIN_KEY=choose-a-long-random-secret
-POSTGRES_URL=postgresql://postgres:password@localhost:5432/xuto
+POSTGRES_URL=postgresql://postgres:password@localhost:5432/xuno
 ```
 
 Run both:
@@ -65,7 +65,7 @@ DASHBOARD_ADMIN_KEY=...
 POSTGRES_URL=...
 ```
 
-> **Termux / POSIX warning:** Never configure `process.env.PREFIX`. Termux sets `PREFIX=/data/data/com.termux/files/usr` for its install prefix. Xuto intentionally reads `COMMAND_PREFIX` or `BOT_PREFIX` (default `!`) and never `PREFIX`.
+> **Termux / POSIX warning:** Never configure `process.env.PREFIX`. Termux sets `PREFIX=/data/data/com.termux/files/usr` for its install prefix. Xuno intentionally reads `COMMAND_PREFIX` or `BOT_PREFIX` (default `!`) and never `PREFIX`.
 
 ### Run locally
 ```bash
@@ -123,7 +123,7 @@ Admin text shortcuts (all work with `/slash` or your configured prefix, require 
 `cmd` subcommands: `enable`, `disable`, `rename`, `alias` (comma/space separated, `none` to clear), `access` (`default|everyone|moderator|admin|owner`), `cooldown` (seconds, `reset` for default), `desc`, `reset`.
 
 ### 3. Telegram Permissions Mapping
-Telegram has no granular role bitfields. Xuto maps permission levels as follows:
+Telegram has no granular role bitfields. Xuno maps permission levels as follows:
 - `everyone`: all members.
 - `moderator`: chat administrators (`administrator` or `creator`), user IDs listed in `config.modRole` (comma-separated Telegram user IDs), and bot owners.
 - `admin`: chat administrators and bot owners.
@@ -200,7 +200,7 @@ Moderation targets can be supplied by **replying to a user's message** or passin
 ## Scripts
 | Command | Purpose |
 | --- | --- |
-| `npm start` | Start Xuto on configured platforms (`node src/app.js`) |
+| `npm start` | Start Xuno on configured platforms (`node src/app.js`) |
 | `npm test` | Run tests (`node --test`) |
 | `npm run migrate` | Apply database migrations |
 | `npm run migrate:status` | Check migration status |

@@ -16,24 +16,24 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: xuto
-          POSTGRES_PASSWORD: xuto
-          POSTGRES_DB: xuto
+          POSTGRES_USER: xuno
+          POSTGRES_PASSWORD: xuno
+          POSTGRES_DB: xuno
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U xuto -d xuto"
+          --health-cmd "pg_isready -U xuno -d xuno"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      POSTGRES_URL: postgresql://xuto:xuto@localhost:5432/xuto
+      POSTGRES_URL: postgresql://xuno:xuno@localhost:5432/xuno
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
-      POSTGRES_DB: xuto
-      POSTGRES_USER: xuto
-      POSTGRES_PASSWORD: xuto
+      POSTGRES_DB: xuno
+      POSTGRES_USER: xuno
+      POSTGRES_PASSWORD: xuno
       POSTGRES_SSL: "false"
       SCHEMA_VERSION: "1"
       SCHEMA_VERSION_LABEL: "baseline-v1"

@@ -391,7 +391,7 @@ test('admin text commands: setprefix/addprefix/removeprefix, settext/resettext, 
   // Custom text override takes effect immediately on permission denials
   await sendFresh('/settext messages.noPermission Custom denied message for {botName}');
   const denied = await sendFresh('/setprefix !', { chatId, userId: userId + 5, status: 'member' });
-  assert.match(denied.ctx.replies[0].text, /Custom denied message for Xuto/);
+  assert.match(denied.ctx.replies[0].text, /Custom denied message for Xuno/);
 
   await sendFresh('/resettext messages.noPermission');
   assert.equal('messages.noPermission' in (await sc.getScopeConfig('telegram', id, { fresh: true })).texts, false);

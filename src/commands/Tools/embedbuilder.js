@@ -425,7 +425,7 @@ async function handleSetFooter(selectInteraction, rootInteraction, state) {
                     .setValue(state.footer?.text || '')
                     .setMaxLength(2048)
                     .setRequired(false)
-                    .setPlaceholder('Built with Xuto'),
+                    .setPlaceholder('Built with Xuno'),
             ),
             new ActionRowBuilder().addComponents(
                 new TextInputBuilder()

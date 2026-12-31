@@ -111,7 +111,7 @@ export const TELEGRAM_COMMANDS = [
   // ---------------- Core ----------------
   {
     name: 'start',
-    description: 'Start Xuto and see how to get help or open the Control Center.',
+    description: 'Start Xuno and see how to get help or open the Control Center.',
     category: 'Core',
     cooldown: 3,
     permissionLevel: 'everyone',
@@ -156,7 +156,7 @@ export const TELEGRAM_COMMANDS = [
   {
     name: 'dashboard',
     aliases: ['rc', 'panel', 'control'],
-    description: 'Open the Xuto Control Center to customize prefixes, branding, commands, access, and texts.',
+    description: 'Open the Xuno Control Center to customize prefixes, branding, commands, access, and texts.',
     category: 'Core',
     cooldown: 3,
     permissionLevel: 'admin',

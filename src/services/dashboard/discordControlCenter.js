@@ -245,7 +245,7 @@ export const controlCenterButtonHandler = {
 
       if (result.exportData) {
         const json = JSON.stringify(result.exportData, null, 2);
-        const attachment = new AttachmentBuilder(Buffer.from(json, 'utf8'), { name: `xuto-config-${scopeId}.json` });
+        const attachment = new AttachmentBuilder(Buffer.from(json, 'utf8'), { name: `xuno-config-${scopeId}.json` });
         await interaction.editReply(renderControlCenter(result.view, { notice: result.message })).catch(() => {});
         await interaction.followUp({
           content: `Here is your configuration backup (${result.exportData ? new Date().toISOString() : ''}).`,

@@ -5,7 +5,7 @@ import pg from 'pg';
 process.env.DISCORD_TOKEN ||= 'test-token';
 process.env.CLIENT_ID ||= '123456789012345678';
 process.env.LOG_LEVEL = 'error';
-process.env.POSTGRES_URL ||= 'postgresql://postgres:password@127.0.0.1:5432/xuto';
+process.env.POSTGRES_URL ||= 'postgresql://postgres:password@127.0.0.1:5432/xuno';
 process.env.POSTGRES_SSL = 'false';
 
 const { pgDb } = await import('../src/utils/postgresDatabase.js');

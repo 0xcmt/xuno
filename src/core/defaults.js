@@ -1,11 +1,11 @@
-// Canonical defaults for Xuto branding, colors, and user-facing text catalog.
+// Canonical defaults for Xuno branding, colors, and user-facing text catalog.
 // This module is intentionally dependency-free so any platform adapter can import it safely.
 
-export const BRAND_NAME = 'Xuto';
+export const BRAND_NAME = 'Xuno';
 
 export const DEFAULT_BRANDING = Object.freeze({
-  name: 'Xuto',
-  footerText: 'Xuto',
+  name: 'Xuno',
+  footerText: 'Xuno',
   footerIcon: null,
   thumbnail: null,
   authorName: null,
@@ -36,8 +36,8 @@ export const COMMAND_PERMISSION_LEVELS = Object.freeze([
  */
 export const DEFAULT_TEXTS = Object.freeze({
   // Branding & identity
-  'brand.name': 'Xuto',
-  'brand.footer': 'Xuto',
+  'brand.name': 'Xuno',
+  'brand.footer': 'Xuno',
   'brand.tagline': 'Moderation, community, leveling, tools and fun — fully yours to configure.',
 
   // Core system messages (messages.* mirrors legacy botConfig.messages keys)
@@ -47,7 +47,7 @@ export const DEFAULT_TEXTS = Object.freeze({
   'messages.missingPermissions': 'I am missing the permissions needed to do that.',
   'messages.commandDisabled': 'This command is currently disabled on this server.',
   'messages.categoryDisabled': 'This command category is currently disabled on this server.',
-  'messages.maintenanceMode': 'Xuto is currently under maintenance. Please try again shortly.',
+  'messages.maintenanceMode': 'Xuno is currently under maintenance. Please try again shortly.',
   'messages.commandNotFound': 'Unknown command `{command}`. Use `{prefix}help` to see available commands.',
   'messages.missingArguments': 'Missing required arguments. Usage: `{usage}`',
   'messages.invalidArguments': 'Invalid arguments provided. Usage: `{usage}`',

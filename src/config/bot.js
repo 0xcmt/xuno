@@ -145,7 +145,7 @@ export const botConfig = {
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Xuto",
+      text: "Xuno",
       // Footer icon URL (null = no icon).
       icon: null,
     },
@@ -384,7 +384,7 @@ export const botConfig = {
     errorOccurred: "Command failed. Try again.",
     missingPermissions: "I need more permissions.",
     commandDisabled: "This command is disabled.",
-    maintenanceMode: "Xuto is under maintenance.",
+    maintenanceMode: "Xuno is under maintenance.",
   },
 
   // =========================

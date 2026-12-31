@@ -352,7 +352,7 @@ async function replyTelegramToChat(ctx, chatId, text, fallbackChatId) {
 }
 
 /**
- * Register all Xuto handlers onto a grammy Bot instance.
+ * Register all Xuno handlers onto a grammy Bot instance.
  */
 export function registerTelegramHandlers(bot, options = {}) {
   const commandsSource = options.commandsSource || TELEGRAM_COMMANDS;

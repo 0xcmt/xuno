@@ -69,7 +69,7 @@ export default {
             response = await fetch(apiUrl, {
                 signal: controller.signal,
                 headers: {
-                    'User-Agent': 'Xuto URL Shortener/1.0'
+                    'User-Agent': 'Xuno URL Shortener/1.0'
                 }
             });
         } catch (networkError) {

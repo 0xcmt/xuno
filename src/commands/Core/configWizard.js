@@ -606,7 +606,7 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('rc')
-        .setDescription('Open the Xuto Control Center (or legacy DM setup wizard)')
+        .setDescription('Open the Xuno Control Center (or legacy DM setup wizard)')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setDMPermission(false)
         .addBooleanOption((opt) =>

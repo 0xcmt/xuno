@@ -163,7 +163,7 @@ const logger = createLogger({
     errors({ stack: true }),
     format.json()
   ),
-  defaultMeta: { service: 'xuto' },
+  defaultMeta: { service: 'xuno' },
   transports: [
     new transports.DailyRotateFile({
       filename: path.join(__dirname, '../../logs/error-%DATE%.log'),

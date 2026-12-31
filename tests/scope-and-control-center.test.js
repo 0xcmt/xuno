@@ -139,7 +139,7 @@ test('branding updates validate colors/URLs and support resetting name and indiv
   await sc.updateScopeBranding('telegram', id, { name: null, colors: { primary: null } });
   cfg = await sc.getScopeConfig('telegram', id, { fresh: true });
   brand = getBrandingForConfig(cfg);
-  assert.equal(brand.name, 'Xuto');
+  assert.equal(brand.name, 'Xuno');
   assert.equal(brand.colors.primary, '#5865F2');
 
   await assert.rejects(() => sc.updateScopeBranding('telegram', id, { colors: { primary: 'not-a-color' } }));

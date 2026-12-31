@@ -43,7 +43,7 @@ test('getDefaultPrefix never reads POSIX/Termux PREFIX env var', () => {
 });
 
 test('isValidPrefix accepts safe tokens and rejects unsafe or reserved prefixes', () => {
-  for (const good of ['!', '?', '!!', 'xuto', 'xuto!', 'x', 'ab cd'.replace(' ', ''), '🚀']) {
+  for (const good of ['!', '?', '!!', 'xuno', 'xuno!', 'x', 'ab cd'.replace(' ', ''), '🚀']) {
     assert.equal(isValidPrefix(good), true, `expected valid: ${good}`);
   }
   for (const bad of ['', '   ', 'a b', '/ping', '<@123>', '@everyone', 'everyone', 'here', 'a'.repeat(11), 'a`b', 'a\nb', null, 5]) {
@@ -108,7 +108,7 @@ test('bare legacy text keys map to messages.* and built-in vars (prefix, botName
   const cfg = { prefix: '?', texts: { 'custom.hello': 'Hi from {botName} — use {prefix}help (unknown: {mystery})' } };
   assert.equal(
     resolveText('custom.hello', {}, cfg),
-    'Hi from Xuto — use ?help (unknown: {mystery})',
+    'Hi from Xuno — use ?help (unknown: {mystery})',
   );
   // Brand name from scope branding
   const branded = { prefix: '!', branding: { name: 'My Custom Bot' }, texts: { 'brand.name': '{botName}' } };

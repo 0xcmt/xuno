@@ -1,4 +1,4 @@
-Xuto Roadmap / Structure Overview
+Xuno Roadmap / Structure Overview
 
 Goal
 - Keep this as a practical map of the codebase.
@@ -17,7 +17,7 @@ Root
 - tests/                      -> node:test suites (run via npm test)
 
 src/
-- app.js                      -> multi-platform runtime (XutoRuntime), Xuto Discord Client class, Express web server, cron, graceful shutdown
+- app.js                      -> multi-platform runtime (XutoRuntime), Xuno Discord Client class, Express web server, cron, graceful shutdown
 
 - core/                       -> platform-agnostic configuration & runtime core
   - defaults.js               -> DEFAULT_BRANDING, DEFAULT_TEXTS, BRAND_NAME, permission levels

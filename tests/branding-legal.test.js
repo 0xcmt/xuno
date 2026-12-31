@@ -77,9 +77,9 @@ test('no pre-rename legacy branding anywhere in source, tests, or docs', () => {
   assert.deepEqual(offenders, [], `Legacy brand references found:\n${offenders.join('\n')}`);
 });
 
-test('package metadata, entry point, and docs use Xuto and multi-platform branding', async () => {
+test('package metadata, entry point, and docs use Xuno and multi-platform branding', async () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.name, 'xuto');
+  assert.equal(pkg.name, 'xuno');
   assert.match(pkg.description, /Discord/i);
   assert.match(pkg.description, /Telegram/i);
 
@@ -88,9 +88,9 @@ test('package metadata, entry point, and docs use Xuto and multi-platform brandi
   assert.match(indexJs, /src\/app\.js/);
 
   const { BRAND_NAME, DEFAULT_BRANDING } = await import('../src/core/defaults.js');
-  assert.equal(BRAND_NAME, 'Xuto');
-  assert.equal(DEFAULT_BRANDING.name, 'Xuto');
-  assert.equal(DEFAULT_BRANDING.footerText, 'Xuto');
+  assert.equal(BRAND_NAME, 'Xuno');
+  assert.equal(DEFAULT_BRANDING.name, 'Xuno');
+  assert.equal(DEFAULT_BRANDING.footerText, 'Xuno');
 });
 
 test('Privacy Policy (PP.md) and Terms of Service (TOS.md) are simple, direct, and cover both platforms', () => {
@@ -100,7 +100,7 @@ test('Privacy Policy (PP.md) and Terms of Service (TOS.md) are simple, direct, a
   for (const [name, doc] of [['PP.md', pp], ['TOS.md', tos]]) {
     assert.ok(doc.length > 800, `${name} should have meaningful content`);
     assert.ok(doc.length < 12_000, `${name} should stay concise (${doc.length} bytes)`);
-    assert.match(doc, /Xuto/);
+    assert.match(doc, /Xuno/);
     assert.match(doc, /Discord/);
     assert.match(doc, /Telegram/);
     assert.doesNotMatch(doc, /\b(TODO|TBD)\b|lorem ipsum/i);

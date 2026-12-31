@@ -6,7 +6,7 @@ export default {
   cooldown: 2,
   data: new SlashCommandBuilder()
     .setName('dashboard')
-    .setDescription('Open the Xuto Control Center to customize prefixes, commands, access, branding, and texts')
+    .setDescription('Open the Xuno Control Center to customize prefixes, commands, access, branding, and texts')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setDMPermission(false),
 
