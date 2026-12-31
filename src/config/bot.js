@@ -1,4 +1,9 @@
 import { logger } from '../utils/logger.js';
+import { getScope } from '../core/context.js';
+import { resolveText } from '../core/textCatalog.js';
+import { getPrimaryPrefix, getDefaultPrefix } from '../core/prefixes.js';
+import { resolveColorInput } from '../core/branding.js';
+import { DEFAULT_BRANDING } from '../core/defaults.js';
 
 export const botConfig = {
   // =========================
@@ -51,8 +56,8 @@ export const botConfig = {
     maintenanceMode: process.env.MAINTENANCE_MODE === "true",
 
     // Command prefix for text-based commands (e.g., "!" for "!ping").
-    // Supports both slash commands and prefix commands.
-    prefix: process.env.PREFIX || "!",
+    // Uses COMMAND_PREFIX or BOT_PREFIX env var (never POSIX PREFIX, which is an install path).
+    prefix: getDefaultPrefix(),
   },
 
   // =========================
@@ -93,14 +98,14 @@ export const botConfig = {
   embeds: {
     colors: {
       // Main brand colors.
-      primary: "#111111",
-      secondary: "#2B2B2B",
+      primary: DEFAULT_BRANDING.colors.primary,
+      secondary: DEFAULT_BRANDING.colors.secondary,
 
       // Standard status colors for success/error/warning/info messages.
-      success: "#D9D9D9",
-      error: "#595959",
-      warning: "#A6A6A6",
-      info: "#F2F2F2",
+      success: DEFAULT_BRANDING.colors.success,
+      error: DEFAULT_BRANDING.colors.error,
+      warning: DEFAULT_BRANDING.colors.warning,
+      info: DEFAULT_BRANDING.colors.info,
 
       // Neutral utility colors.
       light: "#FFFFFF",
@@ -140,7 +145,7 @@ export const botConfig = {
     },
     footer: {
       // Default footer text used in bot embeds.
-      text: "Cudane",
+      text: "Xuto",
       // Footer icon URL (null = no icon).
       icon: null,
     },
@@ -379,7 +384,7 @@ export const botConfig = {
     errorOccurred: "Command failed. Try again.",
     missingPermissions: "I need more permissions.",
     commandDisabled: "This command is disabled.",
-    maintenanceMode: "Cudane is under maintenance.",
+    maintenanceMode: "Xuto is under maintenance.",
   },
 
   // =========================
@@ -415,40 +420,49 @@ export const botConfig = {
   },
 };
 
-export function validateConfig(config) {
+export function validateConfig(config, env = process.env) {
   const errors = [];
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (env.NODE_ENV !== 'production' && !env.NODE_TEST_CONTEXT) {
     logger.debug('Environment variables check:');
-    logger.debug('DISCORD_TOKEN exists:', !!process.env.DISCORD_TOKEN);
-    logger.debug('TOKEN exists:', !!process.env.TOKEN);
-    logger.debug('CLIENT_ID exists:', !!process.env.CLIENT_ID);
-    logger.debug('GUILD_ID exists:', !!process.env.GUILD_ID);
-    logger.debug('POSTGRES_HOST exists:', !!process.env.POSTGRES_HOST);
-    logger.debug('NODE_ENV:', process.env.NODE_ENV);
+    logger.debug('DISCORD_TOKEN exists:', !!env.DISCORD_TOKEN);
+    logger.debug('TOKEN exists:', !!env.TOKEN);
+    logger.debug('CLIENT_ID exists:', !!env.CLIENT_ID);
+    logger.debug('GUILD_ID exists:', !!env.GUILD_ID);
+    logger.debug('POSTGRES_HOST exists:', !!env.POSTGRES_HOST);
+    logger.debug('NODE_ENV:', env.NODE_ENV);
   }
 
-  if (!process.env.DISCORD_TOKEN && !process.env.TOKEN) {
-    errors.push("Bot token is required (DISCORD_TOKEN or TOKEN environment variable)");
-  }
+  const requestedPlatforms = (env.BOT_PLATFORMS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+  const wantsDiscord = requestedPlatforms.length > 0 ? requestedPlatforms.includes('discord') : Boolean(env.DISCORD_TOKEN || env.TOKEN) || !env.TELEGRAM_BOT_TOKEN;
+  const hasDiscordToken = Boolean(env.DISCORD_TOKEN || env.TOKEN);
+  const hasTelegramToken = Boolean(env.TELEGRAM_BOT_TOKEN);
 
-  if (!process.env.CLIENT_ID) {
-    errors.push("Client ID is required (CLIENT_ID environment variable)");
+  if (!hasDiscordToken && !hasTelegramToken) {
+    errors.push("At least one bot token is required (DISCORD_TOKEN for Discord or TELEGRAM_BOT_TOKEN for Telegram)");
+  } else {
+    if (wantsDiscord && !hasDiscordToken) {
+      errors.push("Discord platform is enabled but DISCORD_TOKEN is missing");
+    }
+    if (requestedPlatforms.includes('telegram') && !hasTelegramToken) {
+      errors.push("Telegram platform is enabled but TELEGRAM_BOT_TOKEN is missing");
+    }
   }
+  // CLIENT_ID is optional: auto-detected from client.application.id after login when omitted.
 
-  if (process.env.NODE_ENV === 'production') {
+  if (env.NODE_ENV === 'production') {
     // A full connection URL (DATABASE_URL / POSTGRES_URL) satisfies all Postgres
     // requirements, matching how src/config/database/postgres.js resolves the pool config.
-    const hasConnectionUrl = Boolean(process.env.POSTGRES_URL || process.env.DATABASE_URL);
+    const hasConnectionUrl = Boolean(env.POSTGRES_URL || env.DATABASE_URL);
 
     if (!hasConnectionUrl) {
-      if (!process.env.POSTGRES_HOST) {
+      if (!env.POSTGRES_HOST) {
         errors.push("PostgreSQL connection is required in production (set DATABASE_URL/POSTGRES_URL, or POSTGRES_HOST)");
       }
-      if (!process.env.POSTGRES_USER) {
+      if (!env.POSTGRES_USER) {
         errors.push("PostgreSQL user is required in production (set DATABASE_URL/POSTGRES_URL, or POSTGRES_USER)");
       }
-      if (!process.env.POSTGRES_PASSWORD) {
+      if (!env.POSTGRES_PASSWORD) {
         errors.push("PostgreSQL password is required in production (set DATABASE_URL/POSTGRES_URL, or POSTGRES_PASSWORD)");
       }
     }
@@ -459,13 +473,18 @@ export function validateConfig(config) {
 
 const configErrors = validateConfig(botConfig);
 if (configErrors.length > 0) {
-  logger.error("Bot configuration errors:", configErrors.join("\n"));
-  if (process.env.NODE_ENV === "production") {
+  if (process.env.NODE_ENV === "production" && !process.env.NODE_TEST_CONTEXT) {
+    logger.error("Bot configuration errors:", configErrors.join("\n"));
     process.exit(1);
+  }
+  if (!process.env.NODE_TEST_CONTEXT) {
+    logger.warn(`Bot configuration notice: ${configErrors.join('; ')}`);
   }
 }
 
 export const BotConfig = botConfig;
+globalThis.__XUTO_LEGACY_MESSAGES__ = botConfig.messages;
+globalThis.__XUTO_LEGACY_COLORS__ = botConfig.embeds.colors;
 
 const COMMAND_CATEGORY_FEATURE_MAP = {
   birthday: "birthday",
@@ -491,8 +510,9 @@ function normalizeCategoryKey(category) {
   return String(category || "").trim().toLowerCase().replace(/\s+/g, "_");
 }
 
-export function getCommandPrefix() {
-  return botConfig.commands?.prefix ?? "!";
+export function getCommandPrefix(config = null) {
+  const scope = getScope();
+  return getPrimaryPrefix(config || scope?.config || null);
 }
 
 export function getBotOwners() {
@@ -513,14 +533,8 @@ export function isMaintenanceMode() {
   return botConfig.commands?.maintenanceMode === true;
 }
 
-export function getBotMessage(key, replacements = {}) {
-  let message = botConfig.messages?.[key] || key;
-
-  for (const [placeholder, value] of Object.entries(replacements)) {
-    message = message.replace(new RegExp(`\\{${placeholder}\\}`, "g"), String(value));
-  }
-
-  return message;
+export function getBotMessage(key, replacements = {}, config = null) {
+  return resolveText(key, replacements, config || getScope()?.config || null);
 }
 
 export function isFeatureEnabled(featureKey) {
@@ -558,24 +572,8 @@ export function getDefaultApplicationQuestions() {
   ).filter(Boolean);
 }
 
-export function getColor(path, fallback = "#808080") {
-  
-  if (typeof path === "number") return path;
-  if (typeof path === "string" && path.startsWith("#")) {
-    
-    return parseInt(path.replace("#", ""), 16);
-  }
-  const result = path
-    .split(".")
-    .reduce(
-      (obj, key) => (obj && obj[key] !== undefined ? obj[key] : fallback),
-      botConfig.embeds.colors,
-    );
-  
-  if (typeof result === "string" && result.startsWith("#")) {
-    return parseInt(result.replace("#", ""), 16);
-  }
-  return result;
+export function getColor(path, fallback = "#808080", config = null) {
+  return resolveColorInput(path, config || getScope()?.config || null, fallback);
 }
 
 export function getRandomColor() {

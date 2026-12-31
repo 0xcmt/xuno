@@ -87,6 +87,14 @@ class DatabaseWrapper {
         return this.db.list(prefix);
     }
 
+    async keys(prefix = '') {
+        const entries = await this.list(prefix);
+        if (Array.isArray(entries)) {
+            return entries.map((entry) => (typeof entry === 'string' ? entry : entry?.key)).filter(Boolean);
+        }
+        return [];
+    }
+
     async exists(key) {
         if (this.db.exists) {
             return this.db.exists(key);

@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { Collection } from 'discord.js';
 import { logger } from '../../utils/logger.js';
 import botConfig from '../../config/bot.js';
+import { buildGuildSlashPayloads, applyGlobalSlashOverrides, loadGlobalCommandOverrides } from '../../core/slashPayloads.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -149,7 +150,7 @@ function collectCommandPayloads(client) {
         }
     }
 
-    return { commands, totalSubcommands };
+    return { commands: applyGlobalSlashOverrides(commands, loadGlobalCommandOverrides()), totalSubcommands };
 }
 
 function validateCommands(commands) {
@@ -273,6 +274,38 @@ export async function registerCommands(client, options = {}) {
         logger.error('Error registering commands:', error);
         throw error;
     }
+}
+
+/**
+ * Publish per-guild slash command overrides (custom names, aliases, hidden originals)
+ * to a single Discord guild. Guild commands update near-instantly.
+ */
+export async function syncGuildSlashCommands(client, guildId, guildConfig = null) {
+    const targetGuildId = String(guildId || '');
+    if (!/^\d{10,22}$/.test(targetGuildId)) {
+        throw new Error('A valid Discord guild ID is required to sync slash commands.');
+    }
+    const clientId = client.application?.id || client.user?.id || process.env.CLIENT_ID;
+    if (!clientId || !client.rest) {
+        throw new Error('Discord client is not logged in or CLIENT_ID is missing.');
+    }
+
+    const { getGuildConfig } = await import('../../services/config/guildConfig.js');
+    const config = guildConfig || await getGuildConfig(client, targetGuildId);
+    const { payloads, stats } = buildGuildSlashPayloads(client.commands, config, { maxCommands: MAX_COMMANDS });
+    await client.rest.put(`/applications/${clientId}/guilds/${targetGuildId}/commands`, { body: payloads });
+    logger.info(`Synced ${payloads.length} guild slash command overrides for guild ${targetGuildId}`, stats);
+    return { count: payloads.length, stats, payloads };
+}
+
+export async function clearGuildSlashCommands(client, guildId) {
+    const targetGuildId = String(guildId || '');
+    const clientId = client.application?.id || client.user?.id || process.env.CLIENT_ID;
+    if (!clientId || !client.rest) {
+        throw new Error('Discord client is not logged in or CLIENT_ID is missing.');
+    }
+    await client.rest.put(`/applications/${clientId}/guilds/${targetGuildId}/commands`, { body: [] });
+    return { cleared: true };
 }
 
 export async function reloadCommand(client, commandName) {

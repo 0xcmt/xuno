@@ -20,22 +20,26 @@ export function unwrapReplitData(data) {
  * Low-level guild config read. Returns normalized config with defaults;
  * never throws — callers use the guild config service for typed errors.
  */
+async function resolveDb(client) {
+    if (client?.db && typeof client.db.get === 'function' && typeof client.db.set === 'function') {
+        // Wrapper instance: always usable (reads/writes go to memory storage in degraded mode too)
+        if (typeof client.db.isDegraded === 'function') return client.db;
+        if (typeof client.db.isAvailable !== 'function' || client.db.isAvailable()) return client.db;
+    }
+    const { db } = await import('./wrapper.js');
+    if (!db.initialized) await db.initialize();
+    return db;
+}
+
 export async function readGuildConfig(client, guildId, context = {}) {
     try {
-        if (!client?.db || typeof client.db.get !== 'function') {
+        const database = await resolveDb(client);
+        if (!database) {
             logger.warn(`Database unavailable for readGuildConfig in guild ${guildId}`);
             return normalizeGuildConfig({}, GUILD_CONFIG_DEFAULTS);
         }
 
-        if (typeof client.db.isAvailable === 'function' && !client.db.isAvailable()) {
-            logger.warn(`PostgreSQL unavailable for readGuildConfig in guild ${guildId}`, {
-                traceId: context.traceId,
-                guildId,
-            });
-            return normalizeGuildConfig({}, GUILD_CONFIG_DEFAULTS);
-        }
-
-        const rawConfig = await client.db.get(getGuildConfigKey(guildId), null);
+        const rawConfig = await database.get(getGuildConfigKey(guildId), null);
 
         if (rawConfig === null) {
             return normalizeGuildConfig({}, GUILD_CONFIG_DEFAULTS);
@@ -59,7 +63,8 @@ export async function readGuildConfig(client, guildId, context = {}) {
  * Low-level guild config write. Validates payload and throws on failure.
  */
 export async function writeGuildConfig(client, guildId, config, context = {}) {
-    if (!client?.db || typeof client.db.set !== 'function') {
+    const database = await resolveDb(client);
+    if (!database || typeof database.set !== 'function') {
         throw createError(
             'Database client unavailable for guild config write',
             ErrorTypes.DATABASE,
@@ -69,7 +74,7 @@ export async function writeGuildConfig(client, guildId, config, context = {}) {
     }
 
     const validated = validateGuildConfigOrThrow(config, { guildId, ...context });
-    const saved = await client.db.set(getGuildConfigKey(guildId), validated);
+    const saved = await database.set(getGuildConfigKey(guildId), validated);
 
     if (!saved) {
         throw createError(

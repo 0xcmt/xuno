@@ -127,28 +127,13 @@ export function unwrapReplitData(data) {
 
 export { pgDb };
 
+import { getBotMessage } from '../config/bot.js';
+
 export const getMessage = (key, replacements = {}) => {
-    let message = BotConfig.messages[key] || key;
-    for (const [k, v] of Object.entries(replacements)) {
-        message = message.replace(new RegExp(`\\{${k}\\}`, "g"), v);
-    }
-    return message;
+    return getBotMessage(key, replacements);
 };
 
-export const getColor = (path, fallback = "#000000") => {
-    const parts = path.split(".");
-    let current = BotConfig.embeds.colors;
-
-    for (const part of parts) {
-        if (current[part] === undefined) {
-            logger.warn(`Color path '${path}' not found in config, using fallback`);
-            return fallback;
-        }
-        current = current[part];
-    }
-
-    return typeof current === "string" ? current : fallback;
-};
+export { getColor } from '../config/bot.js';
 
 export async function getGuildBirthdays(client, guildId) {
     const key = getGuildBirthdaysKey(guildId);

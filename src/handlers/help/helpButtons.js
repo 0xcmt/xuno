@@ -13,7 +13,9 @@ export const helpBackButton = {
                 await interaction.deferUpdate();
             }
 
-            const { embeds, components } = await createInitialHelpMenu(client);
+            const { getScopeConfig } = await import('../../core/scopeConfig.js');
+            const cfg = interaction.guildId ? await getScopeConfig('discord', interaction.guildId).catch(() => null) : null;
+            const { embeds, components } = await createInitialHelpMenu(client, cfg);
             await interaction.editReply({
                 embeds,
                 components,
@@ -82,7 +84,9 @@ export const helpPaginationButton = {
                     break;
             }
 
-            const { embeds, components } = await createAllCommandsMenu(nextPage, client);
+            const { getScopeConfig } = await import('../../core/scopeConfig.js');
+            const cfg = interaction.guildId ? await getScopeConfig('discord', interaction.guildId).catch(() => null) : null;
+            const { embeds, components } = await createAllCommandsMenu(nextPage, client, cfg, interaction.guildId);
             await interaction.editReply({ embeds, components });
         } catch (error) {
             if (error?.code === 40060 || error?.code === 10062) {

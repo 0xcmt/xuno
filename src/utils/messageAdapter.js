@@ -197,6 +197,7 @@ export async function executePrefixCommand(command, message, args, client, prefi
     const permissionAllowed = await enforceDefaultCommandPermissions(mockInteraction, command, {
       source: 'messageAdapter.executePrefixCommand',
       guildConfig,
+      canonicalName: command.data?.name,
     });
     if (!permissionAllowed) {
       return;

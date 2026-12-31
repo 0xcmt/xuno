@@ -106,38 +106,10 @@ export function isProtectedCommand(commandName) {
   return PROTECTED_COMMANDS.has(String(commandName || '').toLowerCase());
 }
 
+import { isCommandEnabledForConfig, resolveCanonicalCommand } from '../core/commandConfig.js';
+
 export function isCommandEnabledInConfig(config, commandName, category) {
-  const normalizedName = String(commandName || '').toLowerCase();
-
-  // Check if it's a subcommand (contains space)
-  const isSubcommand = normalizedName.includes(' ');
-  const baseCommand = isSubcommand ? normalizedName.split(' ')[0] : normalizedName;
-  const isProtected = isProtectedCommand(baseCommand);
-
-  // Protected commands and their subcommands should always remain enabled.
-  if (isProtected) {
-    return true;
-  }
-
-  const disabledCommands = normalizeToggleRecord(config?.disabledCommands);
-  const disabledCategories = normalizeToggleRecord(config?.disabledCategories);
-
-  // Check if the specific command/subcommand is disabled
-  if (disabledCommands[normalizedName]) {
-    return false;
-  }
-
-  // For subcommands, also check if the base command is disabled
-  if (isSubcommand && disabledCommands[baseCommand]) {
-    return false;
-  }
-
-  // Check if the category is disabled
-  if (disabledCategories[normalizeCategoryKey(category)]) {
-    return false;
-  }
-
-  return true;
+  return isCommandEnabledForConfig(config, commandName, category || 'Core');
 }
 
 export async function isCommandEnabled(client, guildId, commandName, category = null) {
@@ -203,7 +175,7 @@ async function persistAccessConfig(client, guildId, updates, context = {}) {
   return updateGuildConfig(client, guildId, updates, context);
 }
 
-export function resolveCommandTarget(client, commandName) {
+export function resolveCommandTarget(client, commandName, config = null) {
   const normalizedName = String(commandName || '').toLowerCase().trim();
   const registry = buildCommandRegistry(client);
 
@@ -214,44 +186,69 @@ export function resolveCommandTarget(client, commandName) {
     }
   }
 
+  // Fall back to custom rename / custom alias resolution (top-level commands)
+  if (!normalizedName.includes(' ') && client?.commands && config) {
+    const canonical = resolveCanonicalCommand(normalizedName, client.commands, config);
+    if (canonical) {
+      for (const category of registry.values()) {
+        const match = category.commands.find((command) => !command.isSubcommand && command.name.toLowerCase() === canonical);
+        if (match) return match;
+      }
+    }
+  }
+
   return null;
 }
 
 export async function disableCommand(client, guildId, commandName, context = {}) {
   const normalizedName = String(commandName || '').toLowerCase().trim();
-  const target = resolveCommandTarget(client, normalizedName);
+  const currentConfig = await getGuildConfig(client, guildId, context);
+  const canonicalBase = !normalizedName.includes(' ')
+    ? (resolveCanonicalCommand(normalizedName, client?.commands, currentConfig) || normalizedName)
+    : normalizedName;
+  const target = resolveCommandTarget(client, canonicalBase, currentConfig);
 
   if (!target) {
     throw new Error(`Unknown command: \`${normalizedName}\`.`);
   }
 
-  const isProtectedTarget = isProtectedCommand(normalizedName) || (target.isSubcommand && isProtectedCommand(target.parentCommand));
+  const isProtectedTarget = isProtectedCommand(target.name) || (target.isSubcommand && isProtectedCommand(target.parentCommand));
   if (isProtectedTarget) {
-    throw new Error(`The \`${normalizedName}\` command cannot be disabled.`);
+    throw new Error(`The \`${target.name}\` command cannot be disabled.`);
   }
 
-  const config = await getGuildConfig(client, guildId, context);
-  const disabledCommands = normalizeToggleRecord(config?.disabledCommands);
-  disabledCommands[normalizedName] = true;
+  const disabledCommands = normalizeToggleRecord(currentConfig?.disabledCommands);
+  disabledCommands[target.name] = true;
+  const commandOverrides = { ...(currentConfig?.commandOverrides || {}) };
+  if (!target.isSubcommand) {
+    commandOverrides[target.name] = { ...(commandOverrides[target.name] || {}), enabled: false };
+  }
 
-  await persistAccessConfig(client, guildId, { disabledCommands }, context);
-  return { commandName: normalizedName, enabled: false };
+  await persistAccessConfig(client, guildId, { disabledCommands, commandOverrides }, context);
+  return { commandName: target.name, enabled: false };
 }
 
 export async function enableCommand(client, guildId, commandName, context = {}) {
   const normalizedName = String(commandName || '').toLowerCase().trim();
-  const target = resolveCommandTarget(client, normalizedName);
+  const currentConfig = await getGuildConfig(client, guildId, context);
+  const canonicalBase = !normalizedName.includes(' ')
+    ? (resolveCanonicalCommand(normalizedName, client?.commands, currentConfig) || normalizedName)
+    : normalizedName;
+  const target = resolveCommandTarget(client, canonicalBase, currentConfig);
 
   if (!target) {
     throw new Error(`Unknown command: \`${normalizedName}\`.`);
   }
 
-  const config = await getGuildConfig(client, guildId, context);
-  const disabledCommands = normalizeToggleRecord(config?.disabledCommands);
-  delete disabledCommands[normalizedName];
+  const disabledCommands = normalizeToggleRecord(currentConfig?.disabledCommands);
+  delete disabledCommands[target.name];
+  const commandOverrides = { ...(currentConfig?.commandOverrides || {}) };
+  if (!target.isSubcommand) {
+    commandOverrides[target.name] = { ...(commandOverrides[target.name] || {}), enabled: true };
+  }
 
-  await persistAccessConfig(client, guildId, { disabledCommands }, context);
-  return { commandName: normalizedName, enabled: true };
+  await persistAccessConfig(client, guildId, { disabledCommands, commandOverrides }, context);
+  return { commandName: target.name, enabled: true };
 }
 
 export async function disableCategory(client, guildId, categoryKey, context = {}) {

@@ -143,7 +143,7 @@ const migrate = async () => {
 
     logger.info(' Migration completed successfully!');
     logger.info(` Schema version recorded: v${EXPECTED_SCHEMA_VERSION} (${EXPECTED_SCHEMA_LABEL})`);
-    logger.info('Database ready for Cudane.');
+    logger.info('Database ready for Xuto.');
   } catch (error) {
     logger.error(' Migration failed:', error);
     process.exit(1);

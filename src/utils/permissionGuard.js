@@ -153,6 +153,42 @@ export async function enforceDefaultCommandPermissions(interaction, command, con
     return true;
   }
 
+  const guildConfig = context.guildConfig ?? null;
+  const canonicalName = context.canonicalName || command?.data?.name || interaction.commandName;
+
+  if (guildConfig) {
+    const { evaluateCommandAccess } = await import('../core/commandConfig.js');
+    const memberPerms = interaction.member?.permissions;
+    const hasPerm = (p) => Boolean(memberPerms?.has?.(p));
+    const access = evaluateCommandAccess({
+      config: guildConfig,
+      canonicalName,
+      descriptor: { defaultPermissionLevel: 'everyone' },
+      userId: interaction.user?.id,
+      isBotOwner: false,
+      isServerOwner: Boolean(interaction.guild?.ownerId && interaction.guild.ownerId === interaction.user?.id),
+      isAdmin: hasPerm(PermissionFlagsBits.Administrator) || hasPerm(PermissionFlagsBits.ManageGuild),
+      isModerator: isModerator(interaction.member, guildConfig)
+        || hasPerm(PermissionFlagsBits.ManageMessages)
+        || hasPerm(PermissionFlagsBits.KickMembers)
+        || hasPerm(PermissionFlagsBits.BanMembers)
+        || hasPerm(PermissionFlagsBits.ModerateMembers),
+    });
+
+    if (access.allowed === false) {
+      await replyUserError(interaction, {
+        type: ErrorTypes.PERMISSION,
+        message: getBotMessage(access.reason === 'blocked_users' ? 'userBlocked' : 'noPermission', {}, guildConfig),
+        context: { source: context.source || 'permissionGuard.overrideDenied', commandName: canonicalName },
+      });
+      return false;
+    }
+
+    if (access.allowed === true && !access.needsNativePermissionCheck) {
+      return true;
+    }
+  }
+
   const requiredPermissions = getCommandDefaultPermissions(command?.data);
   if (requiredPermissions == null) {
     return true;
@@ -160,7 +196,7 @@ export async function enforceDefaultCommandPermissions(interaction, command, con
 
   const member = interaction.member;
   if (memberMeetsCommandPermissions(member, requiredPermissions, {
-    guildConfig: context.guildConfig ?? null,
+    guildConfig,
     commandCategory: command?.category ?? null,
   })) {
     return true;

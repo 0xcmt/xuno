@@ -120,12 +120,12 @@ function buildDashboardEmbed(config, guild) {
             },
             {
                 name: 'Embed Theme',
-                value: `${getThemeColorLines()}\n-# Colors are set in bot config and apply globally.`,
+                value: `${getThemeColorLines()}\n-# Colors, names, footers & every text can be customized in Control Center.`,
                 inline: false,
             },
             {
                 name: 'Command Access',
-                value: 'Use`/commands dashboard` to enable or disable commands and subcommands.',
+                value: 'Use `/dashboard` (Control Center) or `/cmds dashboard` to rename, alias, set access or toggle commands.',
                 inline: false,
             },
             {
@@ -606,12 +606,23 @@ export default {
     slashOnly: true,
     data: new SlashCommandBuilder()
         .setName('rc')
-        .setDescription('Open the server configuration dashboard and setup wizard')
+        .setDescription('Open the Xuto Control Center (or legacy DM setup wizard)')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .setDMPermission(false),
+        .setDMPermission(false)
+        .addBooleanOption((opt) =>
+            opt.setName('wizard')
+                .setDescription('Open the step-by-step DM setup wizard instead of Control Center')
+                .setRequired(false),
+        ),
     category: 'Core',
 
-    async execute(interaction) {
+    async execute(interaction, guildConfig, client) {
+        const useLegacyWizard = interaction.options?.getBoolean?.('wizard', false) === true;
+        if (!useLegacyWizard) {
+            const { openControlCenter } = await import('../../services/dashboard/discordControlCenter.js');
+            return openControlCenter(interaction, client || interaction.client, guildConfig);
+        }
+
         try {
             const deferSuccess = await InteractionHelper.safeDefer(interaction, { flags: MessageFlags.Ephemeral });
             if (!deferSuccess) {

@@ -29,7 +29,7 @@ export const setGuildConfig = wrapServiceBoundary(async function setGuildConfig(
 
 export const updateGuildConfig = wrapServiceBoundary(async function updateGuildConfig(client, guildId, updates, context = {}) {
     const currentConfig = await readGuildConfig(client, guildId, context);
-    const merged = { ...currentConfig, ...updates };
+    const merged = deepMergeGuildConfig(currentConfig, updates || {});
     const normalized = normalizeGuildConfig(merged, GUILD_CONFIG_DEFAULTS);
     return await writeGuildConfig(client, guildId, normalized, context);
 }, {
@@ -85,10 +85,24 @@ export const patchGuildConfig = wrapServiceBoundary(async function patchGuildCon
 
 function deepMergeGuildConfig(base, patch) {
     const result = { ...base };
+    const SHALLOW_MERGE_OBJECTS = new Set(['logging', 'verification', 'leveling', 'welcome', 'ticket', 'giveaway', 'birthday']);
+    const DEEP_MERGE_OBJECTS = new Set(['texts', 'branding', 'commandOverrides']);
 
     for (const [key, value] of Object.entries(patch)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(key)) continue;
         if (
-            value &&
+            DEEP_MERGE_OBJECTS.has(key) &&
+            value !== null &&
+            typeof value === 'object' &&
+            !Array.isArray(value)
+        ) {
+            result[key] = { ...(base[key] || {}), ...value };
+            if (key === 'branding' && value.colors && typeof value.colors === 'object') {
+                result.branding.colors = { ...(base.branding?.colors || {}), ...value.colors };
+            }
+        } else if (
+            (SHALLOW_MERGE_OBJECTS.has(key) || (value && typeof value === 'object' && !Array.isArray(value) && !(key in base))) &&
+            value !== null &&
             typeof value === 'object' &&
             !Array.isArray(value) &&
             base[key] &&

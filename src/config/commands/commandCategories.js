@@ -20,7 +20,7 @@ const CATEGORY_ORDER_INDEX = new Map(
 );
 
 /** Commands that always stay available so admins can recover access. */
-export const PROTECTED_COMMANDS = new Set(['cmds', 'rc']);
+export const PROTECTED_COMMANDS = new Set(['cmds', 'rc', 'dashboard']);
 
 export function normalizeCategoryKey(category) {
   return String(category || '')

@@ -1,7 +1,7 @@
 {
-  "name": "cudane",
+  "name": "xuto",
   "version": "2.1.0",
-  "description": "Cudane Discord bot.",
+  "description": "Xuto — multi-platform Discord and Telegram bot with deep per-server configuration and Control Center dashboards.",
   "main": "src/app.js",
   "type": "module",
   "scripts": {
@@ -22,12 +22,13 @@
     "discord.js": "^14.26.4",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "grammy": "^1.48.1",
     "node-cron": "^4.2.1",
     "pg": "^8.11.3",
+    "riffy": "1.0.12",
     "winston": "^3.19.0",
     "winston-daily-rotate-file": "^5.0.0",
-    "zod": "^3.25.76",
-    "riffy": "1.0.12"
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=20.10.0"

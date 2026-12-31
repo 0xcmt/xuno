@@ -18,6 +18,10 @@ import {
   isValidCountingMessage,
   recordCorrectCount,
 } from '../services/countingGameService.js';
+import { matchPrefixCommand } from '../core/prefixes.js';
+import { resolveCanonicalCommand, getCommandOverride, getEffectiveCommandMeta } from '../core/commandConfig.js';
+import { runInScope } from '../core/context.js';
+import { checkCooldown } from '../core/cooldowns.js';
 
 const MESSAGE_XP_RATE_LIMIT_ATTEMPTS = 12;
 const MESSAGE_XP_RATE_LIMIT_WINDOW_MS = 10000;
@@ -30,69 +34,92 @@ export default {
 
       logger.debug(`Message received from ${message.author.tag}: ${message.content}`);
 
-      const countingProcessed = await handleCountingGame(message, client);
-      if (countingProcessed) {
-        return;
-      }
+      const scopeCfg = await getGuildConfig(client, message.guild.id).catch(() => null);
+      await runInScope({
+        platform: 'discord',
+        guildId: message.guild.id,
+        userId: message.author.id,
+        channelId: message.channel.id,
+        config: scopeCfg,
+      }, async () => {
+        const countingProcessed = await handleCountingGame(message, client);
+        if (countingProcessed) {
+          return;
+        }
 
-      await handlePrefixCommand(message, client);
-
-      await handleLeveling(message, client);
+        const handled = await handlePrefixCommand(message, client, scopeCfg);
+        if (!handled) {
+          await handleLeveling(message, client);
+        }
+      });
     } catch (error) {
       logger.error('Error in messageCreate event:', error);
     }
   }
 };
 
-async function handlePrefixCommand(message, client) {
+async function handlePrefixCommand(message, client, preloadedConfig = null) {
   try {
-    const guildConfig = await getGuildConfig(client, message.guild.id);
-    const prefix = guildConfig?.prefix || getCommandPrefix();
-    const parsed = parsePrefixCommand(message.content, prefix);
-    
+    const guildConfig = preloadedConfig || await getGuildConfig(client, message.guild.id);
+    const parsed = matchPrefixCommand(message.content, guildConfig, client.user?.id);
+
     if (!parsed) {
-      return; 
+      return false;
     }
 
-    let { commandName, args } = parsed;
+    let { commandName, args, matchedPrefix } = parsed;
+    const prefix = matchedPrefix || guildConfig?.prefix || getCommandPrefix();
+    const rawInputName = commandName;
     const musicPrefixShortcut = commandName.toLowerCase();
     const MUSIC_PREFIX_SHORTCUTS = new Set(['leave', 'pause', 'resume', 'skip', 'stop', 'volume']);
+    let usedMusicShortcut = false;
     if (MUSIC_PREFIX_SHORTCUTS.has(musicPrefixShortcut)) {
       commandName = 'music';
       args = [musicPrefixShortcut, ...args];
+      usedMusicShortcut = true;
     }
 
     logger.info(`Prefix command detected: ${commandName}, args: ${args.join(', ')}`);
 
-    const resolvedCommandName = resolveCommandAlias(commandName);
-    logger.info(`Resolved command name: ${resolvedCommandName}`);
-    const command = client.commands.get(resolvedCommandName);
+    const canonicalName = usedMusicShortcut
+      ? 'music'
+      : (resolveCanonicalCommand(commandName, client.commands, guildConfig || {}) || resolveCommandAlias(commandName));
+    logger.info(`Resolved command name: ${canonicalName}`);
+    const command = client.commands.get(canonicalName);
 
     if (!command) {
-      logger.warn(`Command not found: ${resolvedCommandName}`);
-      return; 
+      logger.debug(`Command not found: ${canonicalName}`);
+      return false;
+    }
+
+    const meta = getEffectiveCommandMeta(canonicalName, client.commands, guildConfig || {});
+    if (meta.override.disableOriginalName && meta.override.name && rawInputName === canonicalName) {
+      await message.channel.send({
+        content: getBotMessage('commandNotFound', { command: rawInputName, prefix }, guildConfig),
+      }).catch(() => {});
+      return true;
     }
 
     if (isMaintenanceMode() && !isBotOwner(message.author.id)) {
       await message.channel.send({
         embeds: [createEmbed({
           title: 'Maintenance Mode',
-          description: getBotMessage('maintenanceMode'),
+          description: getBotMessage('maintenanceMode', {}, guildConfig),
           color: 'warning',
         })],
       }).catch(() => {});
-      return;
+      return true;
     }
 
     if (!isCommandCategoryEnabled(command.category)) {
       await message.channel.send({
         embeds: [createEmbed({
           title: 'Feature Disabled',
-          description: getBotMessage('commandDisabled'),
+          description: getBotMessage('categoryDisabled', {}, guildConfig),
           color: 'error',
         })],
       }).catch(() => {});
-      return;
+      return true;
     }
 
     const restriction = getPrefixRestriction(command, args, resolveSubcommandAlias);
@@ -100,22 +127,46 @@ async function handlePrefixCommand(message, client) {
       if (restriction.blocked && restriction.reason) {
         const embed = createEmbed({
           title: 'Slash Command Only',
-          description: `${restriction.reason}\nUse \`/${resolvedCommandName}\` instead.`,
+          description: `${restriction.reason}\nUse \`/${canonicalName}\` instead.`,
           color: 'info',
         });
         await message.channel.send({ embeds: [embed] }).catch(() => {});
       }
-      return;
+      return true;
     }
 
-    if (!(await isCommandEnabled(client, message.guild.id, resolvePrefixAccessKey(command.data, args), command.category))) {
+    const accessKey = resolvePrefixAccessKey(command.data, args) || canonicalName;
+    const normalizedAccessKey = canonicalName + accessKey.slice(canonicalName.length);
+    if (!(await isCommandEnabled(client, message.guild.id, normalizedAccessKey, command.category))) {
       const embed = createEmbed({
         title: 'Command Disabled',
-        description: 'This command has been disabled for this server.',
+        description: getBotMessage('commandDisabled', {}, guildConfig),
         color: 'error',
       });
       await message.channel.send({ embeds: [embed] }).catch(() => {});
-      return;
+      return true;
+    }
+
+    const cooldownSec = meta.override.cooldown !== null ? meta.override.cooldown : (Number(command.cooldown) || 0);
+    if (cooldownSec > 0) {
+      const cd = checkCooldown({
+        platform: 'discord',
+        scopeId: message.guild.id,
+        userId: message.author.id,
+        commandKey: canonicalName,
+        cooldownSec,
+        bypass: isBotOwner(message.author.id),
+      });
+      if (!cd.allowed) {
+        await message.channel.send({
+          embeds: [createEmbed({
+            title: 'Command Cooldown',
+            description: getBotMessage('cooldownActive', { time: `${cd.remainingSec}s` }, guildConfig),
+            color: 'error',
+          })],
+        }).catch(() => {});
+        return true;
+      }
     }
 
     const mockInteractionForProtection = {
@@ -125,7 +176,7 @@ async function handlePrefixCommand(message, client) {
     const abuseProtection = await enforceAbuseProtection(
       mockInteractionForProtection,
       command,
-      resolvedCommandName,
+      canonicalName,
     );
     if (!abuseProtection.allowed) {
       const formattedCooldown = formatCooldownDuration(abuseProtection.remainingMs);
@@ -135,14 +186,16 @@ async function handlePrefixCommand(message, client) {
         color: 'error',
       });
       await message.channel.send({ embeds: [embed] }).catch(() => {});
-      return;
+      return true;
     }
 
-    logger.info(`Executing prefix command: ${prefix}${commandName} (resolved to ${resolvedCommandName}) by ${message.author.tag}`);
-    
+    logger.info(`Executing prefix command: ${prefix}${commandName} (resolved to ${canonicalName}) by ${message.author.tag}`);
+
     await executePrefixCommand(command, message, args, client, prefix, guildConfig);
+    return true;
   } catch (error) {
     logger.error('Error handling prefix command:', error);
+    return true;
   }
 }
 

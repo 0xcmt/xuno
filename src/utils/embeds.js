@@ -2,23 +2,33 @@
 
 import { EmbedBuilder } from 'discord.js';
 import { getColor, botConfig } from '../config/bot.js';
+import { getScope } from '../core/context.js';
+import { getBrandingForConfig } from '../core/branding.js';
 
 const EMOJI_REGEX = /[\p{Extended_Pictographic}\uFE0F]/gu;
-const EMBED_FOOTER_SYMBOL = Symbol('cudaneFooterText');
-const EMBED_BASE_DESCRIPTION_SYMBOL = Symbol('cudaneBaseDescription');
+const EMBED_FOOTER_SYMBOL = Symbol('xutoFooterText');
+const EMBED_BASE_DESCRIPTION_SYMBOL = Symbol('xutoBaseDescription');
 
 function sanitizeEmbedText(text = '') {
   if (typeof text !== 'string') {
     return text;
   }
 
-  return text
-    .replace(EMOJI_REGEX, '')
+  let branding;
+  try {
+    branding = getBrandingForConfig(getScope()?.config || null);
+  } catch {
+    branding = null;
+  }
+
+  const cleaned = text
     .replace(/[ \t]+/g, ' ')  // Replace consecutive spaces/tabs with single space
     .replace(/[ \t]\n/g, '\n')  // Remove spaces before newlines
     .replace(/\n[ \t]/g, '\n')  // Remove spaces after newlines
     .replace(/\n{3,}/g, '\n\n')  // Limit consecutive newlines to 2
     .trim();
+
+  return branding && branding.stripEmojis === false ? cleaned : cleaned.replace(EMOJI_REGEX, '').trim();
 }
 
 function sanitizeEmbedField(field) {
@@ -157,30 +167,38 @@ export function createEmbed({
     } catch (error) {
       
     }
-  } else if (botConfig.embeds?.author?.name) {
-    embed.setAuthor({
-      name: botConfig.embeds.author.name,
-      ...(botConfig.embeds.author.icon ? { iconURL: botConfig.embeds.author.icon } : {}),
-      ...(botConfig.embeds.author.url ? { url: botConfig.embeds.author.url } : {}),
-    });
+  } else {
+    const scopeBranding = getBrandingForConfig(getScope()?.config || null);
+    const authorName = scopeBranding.authorName || botConfig.embeds?.author?.name;
+    if (authorName) {
+      embed.setAuthor({
+        name: authorName,
+        ...(botConfig.embeds.author?.icon ? { iconURL: botConfig.embeds.author.icon } : {}),
+        ...(botConfig.embeds.author?.url ? { url: botConfig.embeds.author.url } : {}),
+      });
+    }
   }
 
+  const branding = getBrandingForConfig(getScope()?.config || null);
   if (footer) {
     try {
       if (typeof footer === 'string' && footer.length > 0) {
-        embed.setFooter({ text: footer.substring(0, 2048) });
+        originalSetFooter.call(embed, { text: footer.substring(0, 2048) });
       } else if (footer && typeof footer.text === 'string') {
-        embed.setFooter(footer);
+        originalSetFooter.call(embed, footer);
       }
     } catch (error) {
-      
+      // ignore footer errors
     }
-  } else if (botConfig.embeds?.footer?.text) {
-    const defaultFooter = {
-      text: botConfig.embeds.footer.text,
-      ...(botConfig.embeds.footer.icon ? { iconURL: botConfig.embeds.footer.icon } : {}),
-    };
-    embed.setFooter(defaultFooter);
+  } else if (branding.showFooter && branding.footerText) {
+    try {
+      originalSetFooter.call(embed, {
+        text: branding.footerText.substring(0, 2048),
+        ...(branding.footerIcon ? { iconURL: branding.footerIcon } : {}),
+      });
+    } catch (error) {
+      // ignore footer errors
+    }
   }
 
   if (thumbnail) {
@@ -191,10 +209,10 @@ export function createEmbed({
         embed.setThumbnail(thumbnail.url);
       }
     } catch (error) {
-      
+
     }
-  } else if (botConfig.embeds?.thumbnail) {
-    embed.setThumbnail(botConfig.embeds.thumbnail);
+  } else if (branding.thumbnail || botConfig.embeds?.thumbnail) {
+    embed.setThumbnail(branding.thumbnail || botConfig.embeds.thumbnail);
   }
 
   if (image) {

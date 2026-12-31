@@ -1,58 +1,70 @@
-Cudane Roadmap / Structure Overview
+Xuto Roadmap / Structure Overview
 
 Goal
 - Keep this as a practical map of the codebase.
 - Show main folders and important files only (not every file).
 
 Root
-- index.js                    -> process entry point
+- index.js                    -> entry point (calls main() from src/app.js)
 - package.json                -> scripts, dependencies, project metadata
-- README.md                   -> setup and usage docs
+- README.md                   -> setup, multi-platform usage, Control Center & REST docs
+- PP.md / TOS.md              -> Privacy Policy & Terms of Service (served at /privacy and /terms)
 - SECURITY.md                 -> security policy
+- .env.example                -> documented environment template (Discord, Telegram, web, Postgres)
+- docker-compose.yml          -> bot + PostgreSQL (+ optional Lavalink profile)
 - scripts/                    -> utility/maintenance scripts (backup, restore, migrate)
-- logs/                       -> runtime log output
 - src/                        -> main bot application code
-- tests/                      -> unit tests (run via npm test)
+- tests/                      -> node:test suites (run via npm test)
 
 src/
-- app.js                      -> creates client, initializes systems, starts web server
+- app.js                      -> multi-platform runtime (XutoRuntime), Xuto Discord Client class, Express web server, cron, graceful shutdown
 
-- commands/                   -> slash command categories by feature
-  - Core/                     -> help, ping, stats, uptime, invite
-  - Community/                -> application management + dashboards
-  - Logging/                  -> audit logging + event management
-    - modules/logging_dashboard.js
-    - modules/logging_setchannel.js
-  - Ticket/                   -> support ticket system + dashboard
-  - ServerStats/              -> server stats channel system
-  - Moderation/               -> moderation/admin commands
-  - Verification/             -> member verification flow
-  - JoinToCreate/             -> dynamic voice channel creation
-  - Reaction_roles/           -> automatic role assignment
-  - Birthday/, Fun/, Giveaway/, Leveling/, Search/, Tools/, Utility/, Welcome/
+- core/                       -> platform-agnostic configuration & runtime core
+  - defaults.js               -> DEFAULT_BRANDING, DEFAULT_TEXTS, BRAND_NAME, permission levels
+  - context.js                -> AsyncLocalStorage scope (platform, guildId, userId, config)
+  - scopeConfig.js            -> per-scope config CRUD, cache, storage adapter, history, validation
+  - commandConfig.js          -> command overrides validation, canonical resolution, access & meta
+  - prefixes.js               -> prefix validation, multi-prefix & mention matching, splitArgs
+  - textCatalog.js            -> text resolution, BOT_TEXT_OVERRIDES, interpolation, catalog listing
+  - branding.js               -> hex palette + branding resolution per scope
+  - cooldowns.js              -> shared per-user/per-scope cooldown buckets
+  - slashPayloads.js          -> Discord guild slash override payloads + BOT_COMMAND_OVERRIDES
+  - leveling.js               -> lightweight shared XP/level/leaderboard engine (temp: keys)
 
-- config/                     -> centralized configuration modules
-- events/                     -> Discord event listeners
-- handlers/                   -> interaction routing and component handlers
-  - commandLoader.js          -> loads slash commands at startup
-  - events.js                 -> Discord event listener registration
-  - interactions.js           -> button/select/modal router
-  - ticketButtons.js, reactionRoles.js, etc.
+- commands/                   -> Discord slash/prefix commands by category
+  - Core/                     -> help, ping, stats, uptime, dashboard (/dashboard, /rc), cmds
+  - Moderation/, Server/, Community/, Leveling/, Music/, Utility/, Tools/, Fun/
 
-- interactions/               -> button, modal, and select menu handlers
-- services/                   -> business logic + data operations
-- utils/                      -> shared helpers
-  - database.js               -> facade re-exporting database modules
-  - database/wrapper.js       -> DatabaseWrapper, get/set helpers
-  - database/keys.js          -> Redis-style key builders
-  - database/tickets.js       -> ticket persistence + guild ticket stats
-  - panelStatus.js            -> shared panel message detection
-  - errorHandler.js, logger.js, embeds.js, etc.
+- platforms/
+  - telegram/
+    - bot.js                  -> grammy Bot bootstrap (init, polling, graceful stop)
+    - router.js               -> message/callback/join/leave pipeline, access & cooldown checks, menu sync
+    - commands.js             -> TELEGRAM_COMMANDS registry (~45 commands) + admin config commands
+    - context.js              -> Telegram session, permissions cache, HTML escaping, duration/target parsing
+    - dashboard.js            -> Telegram inline Control Center renderer, tgdc: callbacks, prompt input, tgh: help
+
+- services/
+  - dashboard/
+    - controlCenterCore.js    -> platform-neutral Control Center views & executeDashboardAction
+    - discordControlCenter.js -> Discord embed/component rendering & stateless xdc/xdc_sel/xdc_modal handlers
+  - moderation/warningService.js -> shared warnings service (Telegram passes guildId = tg_<chatId>)
+  - ...                      -> other Discord feature services (birthdays, giveaways, tickets, music, etc.)
+
+- web/
+  - dashboard.js              -> createDashboardRouter: /dashboard UI, /privacy, /terms, /api/public/catalog, /api/admin/*
+
+- interactions/               -> Discord button, modal, and select menu handlers (loaded into client maps)
+- handlers/loaders/           -> commandLoader.js (commands + syncGuildSlashCommands), events.js, interactions.js
+- events/                     -> Discord event listeners (interactionCreate.js, messageCreate.js)
+- config/                     -> bot.js (messages/colors/prefix delegates), commandCategories.js, commandAliases.js
+- utils/                      -> database.js facade, database/wrapper.js (shared db), schemas.js, embeds.js, safeMathParser.js
 
 Database
-- PostgreSQL (primary) with in-memory fallback for development
-- Graceful degradation when PostgreSQL is unavailable
+- PostgreSQL (primary, shared by Discord and Telegram) with in-memory fallback for development
+- Scope config keys: guild:<guildId>:config (Discord), guild:tg_<chatId>:config (Telegram)
+- Warnings for Telegram use guildId `tg_<chatId>` (routed to temp_data via key parser)
+- Leveling and todo lists use `temp:...` keys
 
 Notes
-- Modular by feature area: commands -> handlers -> services -> utils
-- bot.js is the single source of truth for embed theming/colors and core bot config
+- Shared logic lives in `src/core/` and `src/services/dashboard/controlCenterCore.js`.
+- Never read `process.env.PREFIX` (Termux path); use `getDefaultPrefix()` from `src/core/prefixes.js`.

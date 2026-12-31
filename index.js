@@ -1,1 +1,3 @@
-import './src/app.js';
+import { main } from './src/app.js';
+
+main();

@@ -19,7 +19,7 @@ import {
 import { InteractionHelper } from '../../../utils/interactionHelper.js';
 import { successEmbed, infoEmbed } from '../../../utils/embeds.js';
 import { logger } from '../../../utils/logger.js';
-import { TitanBotError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
+import { XutoError, ErrorTypes, replyUserError } from '../../../utils/errorHandler.js';
 import { getGuildConfig, setGuildConfig } from '../../../services/config/guildConfig.js';
 import { getGuildTicketStats } from '../../../utils/database/tickets.js';
 import { getUserTicketCount } from '../../../services/ticket.js';
@@ -97,7 +97,7 @@ function buildPanelButtonRow(config) {
 async function repostTicketPanel(client, guild, guildConfig, guildId) {
     const channel = await guild.channels.fetch(guildConfig.ticketPanelChannelId).catch(() => null);
     if (!channel) {
-        throw new TitanBotError(
+        throw new XutoError(
             'Panel channel missing',
             ErrorTypes.CONFIGURATION,
             'The configured ticket panel channel no longer exists. Set a new panel channel from the dashboard.',
@@ -276,7 +276,7 @@ export default {
                 !guildConfig.ticketPanelChannelId &&
                 !(Array.isArray(guildConfig.ticketPanels) && guildConfig.ticketPanels.length)
             ) {
-                throw new TitanBotError(
+                throw new XutoError(
                     'Ticket system not configured',
                     ErrorTypes.CONFIGURATION,
                     'The ticket system has not been set up yet. Run `/ticket setup` first to configure it.',
@@ -348,9 +348,9 @@ export default {
                 },
             });
         } catch (error) {
-            if (error instanceof TitanBotError) throw error;
+            if (error instanceof XutoError) throw error;
             logger.error('Unexpected error in ticket_config:', error);
-            throw new TitanBotError(
+            throw new XutoError(
                 `Ticket config failed: ${error.message}`,
                 ErrorTypes.UNKNOWN,
                 'Failed to open the ticket configuration dashboard.',

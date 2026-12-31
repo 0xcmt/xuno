@@ -1,21 +1,33 @@
 services:
   bot:
     build: .
-    container_name: cudane
+    container_name: xuto
     restart: unless-stopped
     env_file:
       - .env
     environment:
       - NODE_ENV=production
-      - DISCORD_TOKEN=${DISCORD_TOKEN}
-      - CLIENT_ID=${CLIENT_ID}
-      - GUILD_ID=${GUILD_ID}
-      - DATABASE_URL=postgres://${POSTGRES_USER:-titanbot}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-titanbot}
-      - POSTGRES_URL=postgres://${POSTGRES_USER:-titanbot}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-titanbot}
+      - BOT_PLATFORMS=${BOT_PLATFORMS:-}
+      - DISCORD_TOKEN=${DISCORD_TOKEN:-}
+      - CLIENT_ID=${CLIENT_ID:-}
+      - GUILD_ID=${GUILD_ID:-}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_SYNC_MENU=${TELEGRAM_SYNC_MENU:-true}
+      - OWNER_IDS=${OWNER_IDS:-}
+      - TELEGRAM_OWNER_IDS=${TELEGRAM_OWNER_IDS:-}
+      - COMMAND_PREFIX=${COMMAND_PREFIX:-!}
+      - BOT_NAME=${BOT_NAME:-}
+      - BOT_TEXT_OVERRIDES=${BOT_TEXT_OVERRIDES:-}
+      - BOT_COMMAND_OVERRIDES=${BOT_COMMAND_OVERRIDES:-}
+      - DASHBOARD_ADMIN_KEY=${DASHBOARD_ADMIN_KEY:-}
+      - SUPPORT_URL=${SUPPORT_URL:-}
+      - MUSIC_ENABLED=${MUSIC_ENABLED:-true}
+      - DATABASE_URL=postgres://${POSTGRES_USER:-xuto}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuto}
+      - POSTGRES_URL=postgres://${POSTGRES_USER:-xuto}:${POSTGRES_PASSWORD:-password}@db:5432/${POSTGRES_DB:-xuto}
       - POSTGRES_HOST=db
       - POSTGRES_PORT=5432
-      - POSTGRES_DB=${POSTGRES_DB:-titanbot}
-      - POSTGRES_USER=${POSTGRES_USER:-titanbot}
+      - POSTGRES_DB=${POSTGRES_DB:-xuto}
+      - POSTGRES_USER=${POSTGRES_USER:-xuto}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_SSL=false
       - AUTO_MIGRATE=true
@@ -35,29 +47,29 @@ services:
       retries: 3
       start_period: 40s
     networks:
-      - cudane-network
+      - xuto-network
 
   lavalink:
     profiles:
       - local-lavalink
     image: ghcr.io/lavalink-devs/lavalink:4
-    container_name: cudane-lavalink
+    container_name: xuto-lavalink
     restart: unless-stopped
     environment:
       - LAVALINK_PASSWORD=${LAVALINK_PASSWORD:-youshallnotpass}
     volumes:
       - ./lavalink/application.yml:/opt/Lavalink/application.yml
     networks:
-      - cudane-network
+      - xuto-network
 
   db:
     image: postgres:15-alpine
-    container_name: cudane-db
+    container_name: xuto-db
     restart: unless-stopped
     environment:
-      - POSTGRES_USER=${POSTGRES_USER:-titanbot}
+      - POSTGRES_USER=${POSTGRES_USER:-xuto}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
-      - POSTGRES_DB=${POSTGRES_DB:-titanbot}
+      - POSTGRES_DB=${POSTGRES_DB:-xuto}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -66,10 +78,10 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - cudane-network
+      - xuto-network
 
 networks:
-  cudane-network:
+  xuto-network:
     driver: bridge
 
 volumes:

@@ -19,6 +19,10 @@ import { resolveSlashAccessKey } from '../utils/messageAdapter.js';
 import { isCollectorManagedComponent } from '../utils/collectorComponents.js';
 import { ResponseCoordinator } from '../utils/responseCoordinator.js';
 import { enforceDefaultCommandPermissions } from '../utils/permissionGuard.js';
+import { runInScope } from '../core/context.js';
+import { getScopeConfig } from '../core/scopeConfig.js';
+import { resolveCanonicalCommand, getCommandOverride, getEffectiveCommandMeta } from '../core/commandConfig.js';
+import { checkCooldown } from '../core/cooldowns.js';
 
 const COMMAND_ERROR_SUBTYPES = {
   warn: 'warn_failed',
@@ -54,6 +58,18 @@ export default {
     interaction.traceId = interactionTraceContext.traceId;
 
     return runWithTraceContext(interactionTraceContext, async () => {
+      let scopeCfg = null;
+      if (interaction.guildId) {
+        scopeCfg = await getScopeConfig('discord', interaction.guildId).catch(() => null);
+      }
+
+      return runInScope({
+        platform: 'discord',
+        guildId: interaction.guildId || null,
+        userId: interaction.user?.id,
+        channelId: interaction.channelId || interaction.channel?.id || null,
+        config: scopeCfg,
+      }, async () => {
       try {
         InteractionHelper.patchInteractionResponses(interaction);
         ResponseCoordinator.attach(interaction);
@@ -73,7 +89,9 @@ export default {
               commandName: interaction.commandName
             }, interactionTraceContext));
 
-            const command = client.commands.get(interaction.commandName);
+            const invokedName = interaction.commandName;
+            const canonicalName = resolveCanonicalCommand(invokedName, client.commands, scopeCfg || {}) || invokedName;
+            const command = client.commands.get(canonicalName);
 
             if (!command) {
               throw createError(
@@ -84,12 +102,14 @@ export default {
               );
             }
 
+            interaction.canonicalCommandName = canonicalName;
+
             if (isMaintenanceMode() && !isBotOwner(interaction.user.id)) {
               throw createError(
                 'Bot is in maintenance mode',
                 ErrorTypes.CONFIGURATION,
                 getBotMessage('maintenanceMode'),
-                withTraceContext({ commandName: interaction.commandName }, interactionTraceContext)
+                withTraceContext({ commandName: canonicalName }, interactionTraceContext)
               );
             }
 
@@ -97,27 +117,42 @@ export default {
               throw createError(
                 `Feature disabled for category ${command.category}`,
                 ErrorTypes.CONFIGURATION,
-                getBotMessage('commandDisabled'),
-                withTraceContext({ commandName: interaction.commandName, category: command.category }, interactionTraceContext)
+                getBotMessage('categoryDisabled'),
+                withTraceContext({ commandName: canonicalName, category: command.category }, interactionTraceContext)
               );
             }
 
-            const defaultCooldownSec = Number(botConfig.commands?.defaultCooldown) || 0;
-            if (defaultCooldownSec > 0 && !isBotOwner(interaction.user.id)) {
-              const cooldownKey = `${interaction.user.id}:${interaction.commandName}`;
-              const expiresAt = client.cooldowns.get(cooldownKey);
+            const cmdOverride = getCommandOverride(scopeCfg || {}, canonicalName);
+            if (cmdOverride.name && cmdOverride.disableOriginalName && invokedName === canonicalName) {
+              throw createError(
+                `Command ${canonicalName} renamed to ${cmdOverride.name}`,
+                ErrorTypes.CONFIGURATION,
+                getBotMessage('commandNotFound', { command: invokedName, prefix: scopeCfg?.prefix || '!' }, scopeCfg),
+                withTraceContext({ commandName: canonicalName }, interactionTraceContext)
+              );
+            }
 
-              if (expiresAt && Date.now() < expiresAt) {
-                const remainingSec = Math.ceil((expiresAt - Date.now()) / 1000);
+            const meta = getEffectiveCommandMeta(canonicalName, client.commands, scopeCfg || {});
+            const cooldownSec = meta.override.cooldown !== null
+              ? meta.override.cooldown
+              : (Number(command.cooldown ?? botConfig.commands?.defaultCooldown) || 0);
+            if (cooldownSec > 0) {
+              const cd = checkCooldown({
+                platform: 'discord',
+                scopeId: interaction.guildId || 'dm',
+                userId: interaction.user.id,
+                commandKey: canonicalName,
+                cooldownSec,
+                bypass: isBotOwner(interaction.user.id),
+              });
+              if (!cd.allowed) {
                 throw createError(
-                  `Default command cooldown active for ${interaction.commandName}`,
+                  `Command cooldown active for ${canonicalName}`,
                   ErrorTypes.RATE_LIMIT,
-                  getBotMessage('cooldownActive', { time: `${remainingSec}s` }),
-                  withTraceContext({ commandName: interaction.commandName, remainingSec }, interactionTraceContext)
+                  getBotMessage('cooldownActive', { time: `${cd.remainingSec}s` }, scopeCfg),
+                  withTraceContext({ commandName: canonicalName, remainingSec: cd.remainingSec }, interactionTraceContext)
                 );
               }
-
-              client.cooldowns.set(cooldownKey, Date.now() + defaultCooldownSec * 1000);
             }
 
             const abuseProtection = await enforceAbuseProtection(interaction, command, interaction.commandName);
@@ -138,15 +173,20 @@ export default {
               );
             }
 
-            let guildConfig = null;
-            if (interaction.guild) {
+            let guildConfig = scopeCfg;
+            if (interaction.guild && !guildConfig) {
               guildConfig = await getGuildConfig(client, interaction.guild.id, interactionTraceContext);
-              const accessKey = resolveSlashAccessKey(interaction);
+            }
+            if (interaction.guild && guildConfig) {
+              const subGroup = interaction.options.getSubcommandGroup(false);
+              const subCmd = interaction.options.getSubcommand(false);
+              const suffix = subGroup && subCmd ? ` ${subGroup} ${subCmd}` : (subCmd ? ` ${subCmd}` : '');
+              const accessKey = `${canonicalName}${suffix}`;
               if (!(await isCommandEnabled(client, interaction.guild.id, accessKey, command.category))) {
                 throw createError(
                   `Command ${accessKey} is disabled in this guild`,
                   ErrorTypes.CONFIGURATION,
-                  'This command has been disabled for this server.',
+                  getBotMessage('commandDisabled', {}, guildConfig),
                   withTraceContext({ commandName: accessKey, guildId: interaction.guild.id }, interactionTraceContext)
                 );
               }
@@ -155,6 +195,7 @@ export default {
             const permissionAllowed = await enforceDefaultCommandPermissions(interaction, command, {
               source: 'interactionCreate',
               guildConfig,
+              canonicalName,
             });
             if (!permissionAllowed) {
               return;
@@ -169,7 +210,8 @@ export default {
             }, interactionTraceContext));
           }
         } else if (interaction.isAutocomplete()) {
-          const autocompleteCommand = client.commands.get(interaction.commandName);
+          const canonicalAuto = resolveCanonicalCommand(interaction.commandName, client.commands, scopeCfg || {}) || interaction.commandName;
+          const autocompleteCommand = client.commands.get(interaction.commandName) || client.commands.get(canonicalAuto);
           if (autocompleteCommand?.autocomplete) {
             try {
               await autocompleteCommand.autocomplete(interaction, client);
@@ -466,6 +508,7 @@ export default {
           });
         }
       }
+      });
     });
   }
 };

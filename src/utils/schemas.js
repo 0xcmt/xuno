@@ -23,7 +23,7 @@ export const LoggingConfigSchema = z
     enabled: z.boolean().default(false),
     channels: LoggingChannelsSchema.optional(),
     ignore: LogIgnoreSchema.optional(),
-    enabledEvents: z.record(z.boolean()).default({}),
+    enabledEvents: z.record(z.string(), z.boolean()).default({}),
     // legacy flat fields — accepted on parse, stripped on normalize
     channelId: z.string().nullable().optional(),
   })
@@ -57,9 +57,53 @@ const VerificationConfigSchema = z
   })
   .optional();
 
+const BrandingColorsSchema = z
+  .object({
+    primary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    secondary: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    success: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    error: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    warning: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    info: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  })
+  .partial()
+  .optional();
+
+const BrandingSchema = z
+  .object({
+    name: z.string().max(64).nullable().optional(),
+    footerText: z.string().max(200).optional(),
+    footerIcon: z.string().max(512).nullable().optional(),
+    thumbnail: z.string().max(512).nullable().optional(),
+    authorName: z.string().max(128).nullable().optional(),
+    showFooter: z.boolean().optional(),
+    stripEmojis: z.boolean().optional(),
+    colors: BrandingColorsSchema,
+  })
+  .passthrough()
+  .optional();
+
+const CommandOverrideEntrySchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    name: z.string().regex(/^[a-z0-9_-]{1,32}$/).nullable().optional(),
+    description: z.string().max(100).nullable().optional(),
+    aliases: z.array(z.string().regex(/^[a-z0-9_-]{1,32}$/)).max(10).optional(),
+    cooldown: z.number().min(0).max(3600).nullable().optional(),
+    permissionLevel: z.enum(['default', 'everyone', 'moderator', 'admin', 'owner']).optional(),
+    allowedUsers: z.array(z.string().max(64)).max(100).optional(),
+    blockedUsers: z.array(z.string().max(64)).max(100).optional(),
+    disableOriginalName: z.boolean().optional(),
+  })
+  .passthrough();
+
 export const GuildConfigSchema = z
   .object({
-    prefix: z.string().optional(),
+    prefix: z.string().min(1).max(10).optional(),
+    prefixes: z.array(z.string().min(1).max(10)).max(10).optional(),
+    texts: z.record(z.string().max(120), z.string().max(4000)).optional(),
+    branding: BrandingSchema,
+    commandOverrides: z.record(z.string().max(64), CommandOverrideEntrySchema).optional(),
     modRole: z.string().nullable().optional(),
     adminRole: z.string().nullable().optional(),
     logChannelId: z.string().nullable().optional(),
@@ -70,8 +114,8 @@ export const GuildConfigSchema = z
     reportChannelId: z.string().nullable().optional(),
     birthdayChannelId: z.string().nullable().optional(),
     logIgnore: LogIgnoreSchema.optional(),
-    disabledCommands: z.record(z.boolean()).optional(),
-    disabledCategories: z.record(z.boolean()).optional(),
+    disabledCommands: z.record(z.string(), z.boolean()).optional(),
+    disabledCategories: z.record(z.string(), z.boolean()).optional(),
     logging: LoggingConfigSchema.optional(),
     ticketLogging: TicketLoggingSchema.optional(),
     enableLogging: z.boolean().optional(),
